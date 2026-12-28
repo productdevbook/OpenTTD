@@ -1,6 +1,6 @@
 # İskele
 
-**An independent OpenTTD fork with a day and night cycle for familiar towns.**
+**An independent OpenTTD fork with day and night lighting, seasonal trees and wind.**
 
 Watch the light change around the clock tower. All three frames come from the same running game on an Apple Silicon Mac, with the camera fixed in place.
 
@@ -24,6 +24,34 @@ Build the `main` branch using the [OpenTTD build instructions](https://github.co
 Pausing the game freezes the cycle. The setting affects your view and leaves the simulation and save format unchanged. Labels and controls stay readable. Some animated colours, especially water, can remain bright. Individual buildings do not have night lighting yet.
 
 The screenshots use OpenGFX2 High Def 0.8.1 with the Meadow, Bosphorus and Koru graphics packs. Those optional graphics are separate from this engine repository. You can try lighting without them.
+
+## Seasonal trees and wind
+
+| Spring | Summer | Autumn | Winter |
+| --- | --- | --- | --- |
+| [![Koru trees in spring](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season1.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season1.webp) | [![Koru trees in summer](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season2.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season2.webp) | [![Koru trees in autumn](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season3.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season3.webp) | [![Koru trees in winter](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season4.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season4.webp) |
+
+The **Bosphorus | Koru** NewGRF is an optional graphics pack. If you have `koru.grf`, place it in your [NewGRF directory](https://github.com/productdevbook/iskele/blob/main/docs/directory_structure.md), enable one edition of Koru in NewGRF Settings and start a **temperate** game in this fork. The engine runs without Koru.
+
+Search Settings for **Tree season** or use the in-game console. The selection is local to your client and leaves the simulation date unchanged.
+
+| Console command | Tree appearance |
+| --- | --- |
+| `setting gui.tree_season 0` | Follow the calendar (default) |
+| `setting gui.tree_season 1` | Spring |
+| `setting gui.tree_season 2` | Summer |
+| `setting gui.tree_season 3` | Autumn |
+| `setting gui.tree_season 4` | Winter |
+
+In calendar mode, trees change in groups on the 1st, 8th, 15th and 22nd of March, June, September and December. Dead trees retain their original sprites.
+
+### Compatibility and quick test
+
+- **MKT3** includes 456 seasonal sprites and 912 wind sprites. Mature trees have 12 frames per season, including a resting frame.
+- **MKT2** supports static seasons when its seasonal set contains 456 sprites. Earlier packs with only 76 seasonal sprites use their ordinary tree graphics.
+- Other climates and tree sprites supplied by a different pack keep their usual appearance.
+
+To check MKT3, find a group of mature deciduous trees, select **Autumn**, enable **Full animation** and unpause at normal zoom or closer. Watch for gusts separated by calm periods and leaves drifting to the ground. Zoom out beyond normal or turn off **Full animation** to see the static autumn foliage. Switch to **Winter** to compare bare branches with evergreen crowns, then select **Follow calendar** to resume seasonal changes.
 
 ## Contributing to İskele
 
