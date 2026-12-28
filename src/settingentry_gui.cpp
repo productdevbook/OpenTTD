@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * Modified 2026-12-28: add local landscape lighting.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
@@ -628,6 +629,7 @@ SettingsContainer &GetSettingsTree()
 				viewports->Add(new SettingEntry("gui.scroll_mode"));
 				viewports->Add(new SettingEntry("gui.smooth_scroll"));
 				viewports->Add(new SettingEntry("gui.day_night"));
+				viewports->Add(new SettingEntry("gui.tree_season"));
 				/* While the horizontal scrollwheel scrolling is written as general code, only
 				 *  the cocoa (OSX) driver generates input for it.
 				 *  Since it's also able to completely disable the scrollwheel will we display it on all platforms anyway */

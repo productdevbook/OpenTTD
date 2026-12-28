@@ -1,3 +1,4 @@
+# Modified 2026-12-28: add seasonal tree preview.
 # Modified 2026-12-28: add local landscape lighting.
 ##name English (UK)
 ##ownname English (UK)
@@ -1739,6 +1740,13 @@ STR_CONFIG_SETTING_DAY_NIGHT_DAY                                :Daylight
 STR_CONFIG_SETTING_DAY_NIGHT_CYCLE                              :Day and night cycle
 STR_CONFIG_SETTING_DAY_NIGHT_DUSK                               :Twilight
 STR_CONFIG_SETTING_DAY_NIGHT_NIGHT                              :Night
+STR_CONFIG_SETTING_TREE_SEASON                                  :Tree season: {STRING2}
+STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Follow the calendar or preview a season for trees. Requires Koru v2 in the temperate climate.
+STR_CONFIG_SETTING_TREE_SEASON_CALENDAR                         :Follow calendar
+STR_CONFIG_SETTING_TREE_SEASON_SPRING                           :Spring
+STR_CONFIG_SETTING_TREE_SEASON_SUMMER                           :Summer
+STR_CONFIG_SETTING_TREE_SEASON_AUTUMN                           :Autumn
+STR_CONFIG_SETTING_TREE_SEASON_WINTER                           :Winter
 
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT                  :Traditional toolbar menu selection behaviour: {STRING2}
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Choose selection behaviour of toolbar menus. If off, toolbar menus will stay open until a selection is made. If on, toolbar menus will activate when the mouse button is released.

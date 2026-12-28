@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -205,6 +206,7 @@ enum class TramDepotReplacement : uint8_t {
 
 /** State of features loaded by NewGRFs. */
 struct GRFLoadedFeatures {
+	SpriteID seasonal_trees = 0; ///< First tree sprite in the optional Koru seasonal bank.
 	bool has_2CC; ///< Set if any vehicle is loaded which uses 2cc (two company colours).
 	LiverySchemes used_liveries; ///< Bitmask of #LiveryScheme used by the defined engines.
 	ShoreReplacement shore; ///< In which way shore sprites were replaced.

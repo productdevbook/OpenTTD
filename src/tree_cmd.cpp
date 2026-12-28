@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -13,6 +14,12 @@
 #include "landscape.h"
 #include "tilearea_type.h"
 #include "tree_map.h"
+#include "tree_season.h"
+#include "newgrf.h"
+#include "spritecache.h"
+#include "gfx_func.h"
+#include "timer/timer.h"
+#include "timer/timer_game_calendar.h"
 #include "viewport_func.h"
 #include "command_func.h"
 #include "town.h"
@@ -45,6 +52,31 @@ enum ExtraTreePlacement : uint8_t {
 
 /** Determines when to consider building more trees. */
 uint8_t _trees_tick_ctr;
+
+/** Invalidate all visible trees only when a new cohort changes its foliage. */
+static const IntervalTimer<TimerGameCalendar> _seasonal_tree_timer({TimerGameCalendar::Trigger::Day, TimerGameCalendar::Priority::None}, [](auto) {
+	if (_loaded_newgrf_features.seasonal_trees == 0 || _settings_client.gui.tree_season != 0 || TimerGameCalendar::month % 3 != 2) return;
+	const auto day = TimerGameCalendar::ConvertDateToYMD(TimerGameCalendar::date).day;
+	if (day <= 22 && day % 7 == 1) MarkWholeScreenDirty();
+});
+
+/** Keep the original growth and decay stages and respect other sprite overrides. */
+static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned tree)
+{
+	const SpriteID bank = _loaded_newgrf_features.seasonal_trees;
+	constexpr SpriteID first_tree = 0x628;
+	if (bank == 0 || _settings_game.game_creation.landscape != LandscapeType::Temperate || sprite < first_tree) return sprite;
+	const unsigned offset = sprite - first_tree;
+	if (offset >= 19 * 7 || offset % 7 == 6) return sprite;
+
+	const unsigned month = TimerGameCalendar::month;
+	const unsigned day = month % 3 == 2 ? TimerGameCalendar::ConvertDateToYMD(TimerGameCalendar::date).day : 1;
+	const unsigned group = TileHash(TileX(tile), TileY(tile)) + tree;
+	const unsigned season = TreeSeason(_settings_client.gui.tree_season, month, day, group);
+	const SpriteID selected = bank + (season * 6 + offset % 7) * 19 + offset / 7;
+	if (!SpriteExists(selected) || GetOriginFile(selected) != GetOriginFile(sprite)) return sprite;
+	return selected;
+}
 
 static const uint16_t DEFAULT_TREE_STEPS = 1000;             ///< Default number of attempts for placing trees.
 static const uint16_t DEFAULT_RAINFOREST_TREE_STEPS = 15000; ///< Default number of attempts for placing extra trees at rainforest in tropic.
@@ -688,7 +720,7 @@ static void DrawTile_Trees(TileInfo *ti)
 		SpriteID sprite = s[0].sprite + to_underlying(i == trees - 1 ? GetTreeGrowth(ti->tile) : TreeGrowthStage::Grown);
 		PaletteID pal = s[0].pal;
 
-		te[i].sprite = sprite;
+		te[i].sprite = GetSeasonalTreeSprite(sprite, ti->tile, i);
 		te[i].pal    = pal;
 		te[i].x = d->x;
 		te[i].y = d->y;

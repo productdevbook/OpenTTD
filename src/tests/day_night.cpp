@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: test the landscape season calendar.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -10,6 +11,7 @@
 #include "../stdafx.h"
 #include "../3rdparty/catch2/catch.hpp"
 #include "../day_night.h"
+#include "../tree_season.h"
 #include "../safeguards.h"
 
 TEST_CASE("Landscape lighting: fixed modes and cycle transitions")
@@ -28,5 +30,20 @@ TEST_CASE("Landscape lighting: fixed modes and cycle transitions")
 		REQUIRE(darkness == LandscapeDarkness(1, tick + 4096));
 		REQUIRE(darkness <= 64);
 		REQUIRE(std::max(darkness, next) - std::min(darkness, next) <= 1);
+	}
+}
+
+TEST_CASE("Trees change season in four weekly groups")
+{
+	for (unsigned season = 0; season < 4; ++season) {
+		const unsigned month = 2 + season * 3;
+		for (unsigned group = 0; group < 4; ++group) {
+			const auto day = 1 + 7 * group;
+			CHECK(TreeSeason(0, month, day, group) == season);
+			if (group > 0) CHECK(TreeSeason(0, month, day - 1, group) == (season + 3) % 4);
+			CHECK(TreeSeason(0, (month + 1) % 12, 1, group) == season);
+			CHECK(TreeSeason(0, (month + 2) % 12, 28, group) == season);
+			CHECK(TreeSeason(season + 1, 0, 1, group) == season);
+		}
 	}
 }

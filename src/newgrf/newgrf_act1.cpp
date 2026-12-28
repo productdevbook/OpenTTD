@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -51,6 +52,10 @@ static void NewSpriteSet(ByteReader &buf)
 	}
 
 	_cur_gps.AddSpriteSets(feature, _cur_gps.spriteid, first_set, num_sets, num_ents);
+	/* Koru v2 stores spring, summer, autumn and winter artwork in a single object set. */
+	if (_cur_gps.grffile->grfid == GrfID{"MKT2"} && feature == GrfSpecFeature::Objects && first_set == 0 && num_sets == 1 && num_ents == 456) {
+		_loaded_newgrf_features.seasonal_trees = _cur_gps.spriteid;
+	}
 
 	GrfMsg(Severity::Trace1, "New sprite set at {} of feature 0x{:02X}, consisting of {} sets with {} views each (total {})",
 		_cur_gps.spriteid, feature, num_sets, num_ents, num_sets * num_ents
