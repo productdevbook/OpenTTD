@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: use backing pixels in the display mode picker on Retina screens.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -56,10 +57,14 @@ static const Dimension _default_resolutions[] = {
 	{ 1280,  960 },
 	{ 1280, 1024 },
 	{ 1400, 1050 },
+	{ 1440,  900 },
 	{ 1600, 1200 },
 	{ 1680, 1050 },
+	{ 1920, 1080 },
 	{ 1920, 1200 },
-	{ 2560, 1440 }
+	{ 2560, 1440 },
+	{ 3840, 2160 },
+	{ 5120, 2880 }
 };
 
 
@@ -148,25 +153,21 @@ void VideoDriver_Cocoa::MainLoop()
 
 /**
  * Change the resolution when using a cocoa video driver.
- * @param w New window width.
- * @param h New window height.
+ * @param w New backing width in pixels.
+ * @param h New backing height in pixels.
  * @return Whether the video driver was successfully updated.
  */
 bool VideoDriver_Cocoa::ChangeResolution(int w, int h)
 {
-	NSSize screen_size = [ [ NSScreen mainScreen ] frame ].size;
-	w = std::min(w, (int)screen_size.width);
-	h = std::min(h, (int)screen_size.height);
-
-	NSRect contentRect = NSMakeRect(0, 0, w, h);
+	if (this->IsFullscreen()) return false;
+	NSRect contentRect = [ this->cocoaview getVirtualRect:NSMakeRect(0, 0, w, h) ];
 	[ this->window setContentSize:contentRect.size ];
 
 	/* Ensure frame height - title bar height >= view height */
 	float content_height = [ this->window contentRectForFrameRect:[ this->window frame ] ].size.height;
-	contentRect.size.height = Clamp(h, 0, (int)content_height);
+	contentRect.size.height = std::min(contentRect.size.height, static_cast<CGFloat>(content_height));
 
 	if (this->cocoaview != nil) {
-		h = (int)contentRect.size.height;
 		[ this->cocoaview setFrameSize:contentRect.size ];
 	}
 
@@ -247,7 +248,8 @@ std::vector<int> VideoDriver_Cocoa::GetListOfMonitorRefreshRates()
 
 	for (uint32_t i = 0; i < count; i++) {
 		CGDisplayModeRef mode = CGDisplayCopyDisplayMode(displays[i]);
-		int rate = static_cast<int>(CGDisplayModeGetRefreshRate(mode));
+		if (mode == nullptr) continue;
+		int rate = std::lround(CGDisplayModeGetRefreshRate(mode));
 		if (rate > 0) rates.push_back(rate);
 		CGDisplayModeRelease(mode);
 	}
@@ -313,6 +315,8 @@ void VideoDriver_Cocoa::GameSizeChanged()
 
 	BlitterFactory::GetCurrentBlitter()->PostResize();
 
+	/* Backing scale and fullscreen transitions can complete after the initial request. */
+	this->UpdateVideoModes();
 	::GameSizeChanged();
 
 	/* We need to store the window size as non-Retina size in
@@ -328,19 +332,23 @@ void VideoDriver_Cocoa::UpdateVideoModes()
 {
 	_resolutions.clear();
 
-	if (this->IsFullscreen()) {
-		/* Full screen, there is only one possible resolution. */
-		NSSize screen = [ [ this->window screen ] frame ].size;
-		_resolutions.emplace_back((uint)screen.width, (uint)screen.height);
-	} else {
-		/* Windowed; offer a selection of common window sizes up until the
-		 * maximum usable screen space. This excludes the menu and dock areas. */
-		NSSize maxSize = [ [ NSScreen mainScreen] visibleFrame ].size;
-		for (const auto &d : _default_resolutions) {
-			if (d.width < maxSize.width && d.height < maxSize.height) _resolutions.push_back(d);
-		}
-		_resolutions.emplace_back((uint)maxSize.width, (uint)maxSize.height);
+	/* The options menu compares against _screen in backing pixels. Cocoa
+	 * stores the window frame and the saved startup size in points. */
+	_resolutions.emplace_back(_screen.width, _screen.height);
+	if (this->IsFullscreen()) return;
+
+	NSScreen *screen = [ this->window screen ] ?: [ NSScreen mainScreen ];
+	NSRect available = [ this->window contentRectForFrameRect:[ screen visibleFrame ] ];
+	auto add_size = [this](NSSize size) {
+		NSRect backing = [ this->cocoaview getRealRect:NSMakeRect(0, 0, size.width, size.height) ];
+		_resolutions.emplace_back(backing.size.width, backing.size.height);
+	};
+
+	for (const auto &d : _default_resolutions) {
+		if (d.width <= available.size.width && d.height <= available.size.height) add_size(NSMakeSize(d.width, d.height));
 	}
+	add_size(available.size);
+	SortResolutions();
 }
 
 /**

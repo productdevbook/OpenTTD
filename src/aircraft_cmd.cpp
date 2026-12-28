@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -8,6 +9,7 @@
 /** @file aircraft_cmd.cpp This file deals with aircraft and airport movements functionalities. */
 
 #include "stdafx.h"
+#include "vehicle_sprite_bounds.h"
 #include "aircraft.h"
 #include "landscape.h"
 #include "news_func.h"
@@ -215,25 +217,26 @@ static void GetAircraftIcon(EngineID engine, EngineImageType image_type, Vehicle
 	result->Set(to_underlying(Direction::W) + _aircraft_sprite[spritenum]);
 }
 
+/** Resolve the rotor once for both measurement and drawing of a purchase or preview icon. */
+static Rect GetAircraftIconBounds(EngineID engine, EngineImageType image_type, const VehicleSpriteSeq &body, VehicleSpriteSeq &rotor)
+{
+	rotor.Clear();
+	if (AircraftVehInfo(engine)->subtype & AIR_CTOL) return body.GetGuiBounds();
+	GetCustomRotorIcon(engine, image_type, &rotor);
+	if (!rotor.IsValid()) rotor.Set(SPR_ROTOR_STOPPED);
+	return JoinVehicleLayers(body.GetGuiBounds(), rotor.GetGuiBounds().Translate(0, -ScaleSpriteTrad(ROTOR_Z_OFFSET)));
+}
+
 void DrawAircraftEngine(int left, int right, int preferred_x, int y, EngineID engine, PaletteID pal, EngineImageType image_type)
 {
-	VehicleSpriteSeq seq;
+	VehicleSpriteSeq seq, rotor;
 	GetAircraftIcon(engine, image_type, &seq);
-
-	Rect rect;
-	seq.GetBounds(&rect);
-	preferred_x = Clamp(preferred_x,
-			left - UnScaleGUI(rect.left),
-			right - UnScaleGUI(rect.right));
+	const Rect rect = GetAircraftIconBounds(engine, image_type, seq, rotor);
+	preferred_x = Clamp(preferred_x, left - rect.left, right - rect.right);
 
 	seq.Draw(preferred_x, y, pal, pal == PALETTE_CRASH);
 
-	if (!(AircraftVehInfo(engine)->subtype & AIR_CTOL)) {
-		VehicleSpriteSeq rotor_seq;
-		GetCustomRotorIcon(engine, image_type, &rotor_seq);
-		if (!rotor_seq.IsValid()) rotor_seq.Set(SPR_ROTOR_STOPPED);
-		rotor_seq.Draw(preferred_x, y - ScaleSpriteTrad(5), PAL_NONE, false);
-	}
+	if (rotor.IsValid()) rotor.Draw(preferred_x, y - ScaleSpriteTrad(ROTOR_Z_OFFSET), PAL_NONE, false);
 }
 
 /**
@@ -250,13 +253,13 @@ void GetAircraftSpriteSize(EngineID engine, uint &width, uint &height, int &xoff
 	VehicleSpriteSeq seq;
 	GetAircraftIcon(engine, image_type, &seq);
 
-	Rect rect;
-	seq.GetBounds(&rect);
+	VehicleSpriteSeq rotor;
+	const Rect rect = GetAircraftIconBounds(engine, image_type, seq, rotor);
 
-	width  = UnScaleGUI(rect.Width());
-	height = UnScaleGUI(rect.Height());
-	xoffs  = UnScaleGUI(rect.left);
-	yoffs  = UnScaleGUI(rect.top);
+	width  = rect.Width();
+	height = rect.Height();
+	xoffs  = rect.left;
+	yoffs  = rect.top;
 }
 
 /**

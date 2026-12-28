@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -8,6 +9,7 @@
 /** @file train_cmd.cpp Handling of trains. */
 
 #include "stdafx.h"
+#include "vehicle_sprite_bounds.h"
 #include "error.h"
 #include "articulated_vehicles.h"
 #include "command_func.h"
@@ -576,13 +578,8 @@ void DrawTrainEngine(int left, int right, int preferred_x, int y, EngineID engin
 		GetRailIcon(engine, false, yf, image_type, &seqf);
 		GetRailIcon(engine, true, yr, image_type, &seqr);
 
-		Rect rectf, rectr;
-		seqf.GetBounds(&rectf);
-		seqr.GetBounds(&rectr);
-
-		preferred_x = Clamp(preferred_x,
-				left - UnScaleGUI(rectf.left) + vehicle_width / 2,
-				right - UnScaleGUI(rectr.right) - (vehicle_width - vehicle_width / 2));
+		const Rect rect = MultiheadIconBounds(seqf.GetGuiBounds(), seqr.GetGuiBounds(), vehicle_width);
+		preferred_x = Clamp(preferred_x, left - rect.left, right - rect.right);
 
 		seqf.Draw(preferred_x - vehicle_width / 2, yf, pal, pal == PALETTE_CRASH);
 		seqr.Draw(preferred_x + (vehicle_width - vehicle_width / 2), yr, pal, pal == PALETTE_CRASH);
@@ -590,11 +587,8 @@ void DrawTrainEngine(int left, int right, int preferred_x, int y, EngineID engin
 		VehicleSpriteSeq seq;
 		GetRailIcon(engine, false, y, image_type, &seq);
 
-		Rect rect;
-		seq.GetBounds(&rect);
-		preferred_x = Clamp(preferred_x,
-				left - UnScaleGUI(rect.left),
-				right - UnScaleGUI(rect.right));
+		const Rect rect = seq.GetGuiBounds();
+		preferred_x = Clamp(preferred_x, left - rect.left, right - rect.right);
 
 		seq.Draw(preferred_x, y, pal, pal == PALETTE_CRASH);
 	}
@@ -616,27 +610,20 @@ void GetTrainSpriteSize(EngineID engine, uint &width, uint &height, int &xoffs, 
 	VehicleSpriteSeq seq;
 	GetRailIcon(engine, false, y, image_type, &seq);
 
-	Rect rect;
-	seq.GetBounds(&rect);
-
-	width  = UnScaleGUI(rect.Width());
-	height = UnScaleGUI(rect.Height());
-	xoffs  = UnScaleGUI(rect.left);
-	yoffs  = UnScaleGUI(rect.top);
-
+	Rect rect = seq.GetGuiBounds().Translate(0, y);
 	if (RailVehInfo(engine)->railveh_type == RailVehicleType::Multihead) {
 		const GRFFile *grf = Engine::Get(engine)->GetGRF();
 		int vehicle_width = ScaleSpriteTrad(grf == nullptr ? TRAININFO_DEFAULT_VEHICLE_WIDTH : grf->traininfo_vehicle_width);
 
+		y = 0;
 		GetRailIcon(engine, true, y, image_type, &seq);
-		seq.GetBounds(&rect);
-
-		/* Calculate values relative to an imaginary center between the two sprites. */
-		width = vehicle_width + UnScaleGUI(rect.right) - xoffs;
-		height = std::max<uint>(height, UnScaleGUI(rect.Height()));
-		xoffs  = xoffs - vehicle_width / 2;
-		yoffs  = std::min(yoffs, UnScaleGUI(rect.top));
+		rect = MultiheadIconBounds(rect, seq.GetGuiBounds().Translate(0, y), vehicle_width);
 	}
+
+	width  = rect.Width();
+	height = rect.Height();
+	xoffs  = rect.left;
+	yoffs  = rect.top;
 }
 
 /**

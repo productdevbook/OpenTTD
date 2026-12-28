@@ -1,3 +1,4 @@
+# Modified 2026-12-28: register high-resolution rendering tests.
 # Modified 2026-12-28: register the viewport lighting tests.
 add_test_files(
     alternating_iterator.cpp
@@ -22,5 +23,8 @@ add_test_files(
     test_script_admin.cpp
     test_window_desc.cpp
     tilearea.cpp
+    ui_layout.cpp
     utf8.cpp
+    vehicle_sprite_bounds.cpp
+    world_sprite.cpp
 )

@@ -1,3 +1,4 @@
+# Modified 2026-12-28: register layout and vehicle bounds helpers.
 # Modified 2026-12-28: register the local lighting and tree headers.
 add_subdirectory(script)
 add_subdirectory(settingsgen)
@@ -576,6 +577,7 @@ add_files(
     tunnelbridge_cmd.cpp
     tunnelbridge_cmd.h
     tunnelbridge_map.h
+    ui_layout.h
     vehicle.cpp
     vehicle_base.h
     vehicle_cmd.cpp
@@ -584,6 +586,7 @@ add_files(
     vehicle_gui.cpp
     vehicle_gui.h
     vehicle_gui_base.h
+    vehicle_sprite_bounds.h
     vehicle_type.h
     vehiclelist.cpp
     vehiclelist.h

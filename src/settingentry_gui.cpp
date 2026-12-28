@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: expose optional sprite edge refinement.
  * Modified 2026-12-28: distinguish setting groups and highlight the selected row.
  * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * Modified 2026-12-28: add local landscape lighting.
@@ -599,6 +600,7 @@ SettingsContainer &GetSettingsTree()
 			graphics->Add(new SettingEntry("gui.zoom_min"));
 			graphics->Add(new SettingEntry("gui.zoom_max"));
 			graphics->Add(new SettingEntry("gui.sprite_zoom_min"));
+			graphics->Add(new SettingEntry("gui.refine_sprite_edges"));
 			graphics->Add(new SettingEntry("gui.smallmap_land_colour"));
 			graphics->Add(new SettingEntry("gui.linkgraph_colours"));
 			graphics->Add(new SettingEntry("gui.graph_line_thickness"));

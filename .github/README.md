@@ -14,6 +14,14 @@ Click the **date** at the bottom of the map to choose the lighting, or open **Ga
 
 [Classic 4K launcher for macOS](https://github.com/productdevbook/openttd-4k)
 
+## High-resolution rendering
+
+[View the 4K town](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/classic-4k.png) · [View the 5K landscape](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/classic-5k.png) · [See the per-climate sprite inventory](https://github.com/productdevbook/iskele/tree/main/.github/iskele/coverage)
+
+The renderer uses supplied high-resolution artwork first. When a larger image is missing, it repeats complete pixels including transparency and company colours. To try the optional edge treatment, search for **Refine missing zoom levels** in **Game Options → Advanced**.
+
+On Retina Macs the resolution menu shows the actual rendering dimensions. Vehicle lists account for the separate parts of trains and helicopters. Narrow toolbars split into two pages to keep all 30 commands accessible.
+
 ## Try the lighting
 
 Build the `main` branch using the [OpenTTD build instructions](https://github.com/productdevbook/iskele/blob/main/COMPILING.md). Start a game with a 32-bit graphics renderer and search Settings for **Landscape lighting**. You can also use the in-game console.

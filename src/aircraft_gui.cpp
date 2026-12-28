@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -8,6 +9,7 @@
 /** @file aircraft_gui.cpp The GUI of aircraft. */
 
 #include "stdafx.h"
+#include "vehicle_sprite_bounds.h"
 #include "aircraft.h"
 #include "vehicle_gui.h"
 #include "newgrf_engine.h"
@@ -61,6 +63,16 @@ void DrawAircraftDetails(const Aircraft *v, const Rect &r)
 }
 
 
+/** Measure the visible aircraft layers in lists and depots. Shadows belong to the viewport only. */
+Rect GetAircraftGuiBounds(const Aircraft *v, EngineImageType image_type, const VehicleSpriteSeq &body, VehicleSpriteSeq &rotor)
+{
+	rotor.Clear();
+	if (v->subtype != AIR_HELICOPTER) return body.GetGuiBounds();
+	GetCustomRotorSprite(v, image_type, &rotor);
+	if (!rotor.IsValid()) rotor.Set(SPR_ROTOR_STOPPED);
+	return JoinVehicleLayers(body.GetGuiBounds(), rotor.GetGuiBounds().Translate(0, -ScaleSpriteTrad(ROTOR_Z_OFFSET)));
+}
+
 /**
  * Draws an image of an aircraft
  * @param v         Front vehicle
@@ -75,17 +87,11 @@ void DrawAircraftImage(const Vehicle *v, const Rect &r, VehicleID selection, Eng
 	VehicleSpriteSeq seq;
 	v->GetImage(rtl ? Direction::E : Direction::W, image_type, &seq);
 
-	Rect rect;
-	seq.GetBounds(&rect);
-
-	int width = UnScaleGUI(rect.Width());
-	int x_offs = UnScaleGUI(rect.left);
-	int x = rtl ? r.right - width - x_offs : r.left - x_offs;
+	VehicleSpriteSeq rotor;
+	const Rect rect = GetAircraftGuiBounds(Aircraft::From(v), image_type, seq, rotor);
+	int x = rtl ? r.right - rect.right : r.left - rect.left;
 	/* This magic -1 offset is related to the sprite_y_offsets in build_vehicle_gui.cpp */
 	int y = ScaleSpriteTrad(-1) + CentreBounds(r.top, r.bottom, 0);
-	bool helicopter = v->subtype == AIR_HELICOPTER;
-
-	int heli_offs = 0;
 
 	PaletteID pal = v->vehstatus.Test(VehState::Crashed) ? PALETTE_CRASH : GetVehiclePalette(v);
 	seq.Draw(x, y, pal, v->vehstatus.Test(VehState::Crashed));
@@ -100,18 +106,9 @@ void DrawAircraftImage(const Vehicle *v, const Rect &r, VehicleID selection, Eng
 	}
 	if (v->cargo_cap > 0) DrawCargoIconOverlay(x - dx, y, v->cargo_type);
 
-	if (helicopter) {
-		const Aircraft *a = Aircraft::From(v);
-		VehicleSpriteSeq rotor_seq;
-		GetCustomRotorSprite(a, image_type, &rotor_seq);
-		if (!rotor_seq.IsValid()) rotor_seq.Set(SPR_ROTOR_STOPPED);
-		heli_offs = ScaleSpriteTrad(5);
-		rotor_seq.Draw(x, y - heli_offs, PAL_NONE, false);
-	}
+	if (rotor.IsValid()) rotor.Draw(x, y - ScaleSpriteTrad(ROTOR_Z_OFFSET), PAL_NONE, false);
 	if (v->index == selection) {
-		x += x_offs;
-		y += UnScaleGUI(rect.top) - heli_offs;
-		Rect hr = {x, y, x + width - 1, y + UnScaleGUI(rect.Height()) + heli_offs - 1};
+		Rect hr = rect.Translate(x, y);
 		DrawFrameRect(hr.Expand(WidgetDimensions::scaled.bevel), Colours::White, FrameFlag::BorderOnly);
 	}
 }

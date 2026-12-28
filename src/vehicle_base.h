@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -143,6 +144,7 @@ struct VehicleSpriteSeq {
 	}
 
 	void GetBounds(Rect *bounds) const;
+	Rect GetGuiBounds() const;
 	void Draw(int x, int y, PaletteID default_pal, bool force_pal) const;
 };
 

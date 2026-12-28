@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -8,6 +9,7 @@
 /** @file vehicle.cpp Base implementations of all vehicles. */
 
 #include "stdafx.h"
+#include "vehicle_sprite_bounds.h"
 #include "error.h"
 #include "roadveh.h"
 #include "ship.h"
@@ -118,6 +120,17 @@ static const uint GEN_HASHY_MASK = ((1 << GEN_HASHY_BITS) - 1) << GEN_HASHX_BITS
 VehiclePool _vehicle_pool("Vehicle");
 INSTANTIATE_POOL_METHODS(Vehicle)
 
+/** Return the exact inclusive bounds of a sequence at the current GUI zoom. */
+Rect VehicleSpriteSeq::GetGuiBounds() const
+{
+	Rect bounds{};
+	for (uint i = 0; i < this->count; ++i) {
+		const Sprite *spr = GetSprite(this->seq[i].sprite, SpriteType::Normal);
+		Rect layer = VehicleLayerBounds(spr->x_offs, spr->y_offs, spr->width, spr->height, _gui_zoom);
+		bounds = i == 0 ? layer : JoinVehicleLayers(bounds, layer);
+	}
+	return bounds;
+}
 
 /**
  * Determine shared bounds of all sprites.

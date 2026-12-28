@@ -77,6 +77,7 @@
 
 #include "dropdown_common_type.h"
 
+#include "ui_layout.h"
 #include "safeguards.h"
 
 
@@ -698,8 +699,6 @@ static CallBackFunction ToolbarGraphsClick(Window *w)
 	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_PERFORMANCE_HISTORY_GRAPH, GRMN_PERFORMANCE_HISTORY_GRAPH));
 	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_COMPANY_VALUE_GRAPH, GRMN_COMPANY_VALUE_GRAPH));
 	list.push_back(MakeDropDownListStringItem(STR_GRAPH_MENU_CARGO_PAYMENT_RATES, GRMN_CARGO_PAYMENT_RATES));
-
-	if (_toolbar_mode != ToolbarMode::Normal) AddDropDownLeagueTableOptions(list);
 
 	ShowDropDownList(w, std::move(list), GRMN_OPERATING_PROFIT_GRAPH, WID_TN_GRAPHS, 140, GetToolbarDropDownOptions());
 	return CallBackFunction::None;
@@ -1459,15 +1458,13 @@ public:
 
 		/* Now assign the widgets to their rightful place */
 		uint position = 0; // Place to put next child relative to origin of the container.
-		uint spacer_space = std::max(0, (int)given_width - (int)(button_count * this->smallest_x)); // Remaining spacing for 'spacer' widgets
+		uint spacer_space = spacer_count == 0 ? 0 : std::max(0, (int)given_width - (int)(button_count * this->smallest_x)); // Remaining spacing for 'spacer' widgets
 		uint button_space = given_width - spacer_space; // Remaining spacing for the buttons
 		uint spacer_i = 0;
 		uint button_i = 0;
 
-		/* Index into the arrangement indices. */
-		const WidgetID *slotp = rtl ? &arrangement[arrangeable_count - 1] : arrangement;
 		for (uint i = 0; i < arrangeable_count; i++) {
-			uint slot = lookup[*slotp];
+			uint slot = lookup.at(arrangement[rtl ? arrangeable_count - 1 - i : i]);
 			auto &child_wid = this->children[slot];
 			/* If we have space to give to the spacers, do that. */
 			if (spacer_space > 0 && slot > 0 && slot < this->children.size() - 1) {
@@ -1490,12 +1487,6 @@ public:
 			}
 			child_wid->AssignSizePosition(sizing, x + position, y, child_wid->current_x, this->current_y, rtl);
 			position += child_wid->current_x;
-
-			if (rtl) {
-				slotp--;
-			} else {
-				slotp++;
-			}
 		}
 	}
 
@@ -1521,324 +1512,19 @@ public:
 
 /** Container for the 'normal' main toolbar */
 class NWidgetMainToolbarContainer : public NWidgetToolbarContainer {
+	mutable MainToolbarLayout layout{0, 1, false};
+
 	const WidgetID *GetButtonArrangement(uint &width, uint &arrangeable_count, uint &button_count, uint &spacer_count) const override
 	{
-		static const uint SMALLEST_ARRANGEMENT = 14;
-		static const uint BIGGEST_ARRANGEMENT  = 20;
-
-		/* The number of buttons of each row of the toolbar should match the number of items which we want to be visible.
-		 * The total number of buttons should be equal to arrangeable_count * 2.
-		 * No bad things happen, but we could see strange behaviours if we have buttons < (arrangeable_count * 2) like a
-		 * pause button appearing on the right of the lower toolbar and weird resizing of the widgets even if there is
-		 * enough space.
-		 */
-		static const WidgetID arrange14[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_SETTINGS,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange15[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SMALL_MAP,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_SAVE,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange16[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SAVE,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange17[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_SUBSIDIES,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_SUBSIDIES,
-			WID_TN_TOWNS,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange18[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_INDUSTRIES,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_GRAPHS,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange19[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MESSAGES,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_HELP,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange20[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_GOAL,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-			/* lower toolbar */
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_GRAPHS,
-			WID_TN_INDUSTRIES,
-			WID_TN_MESSAGES,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_STORY,
-			WID_TN_HELP,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_SWITCH_BAR,
-		};
-		static const WidgetID arrange_all[] = {
-			WID_TN_PAUSE,
-			WID_TN_FAST_FORWARD,
-			WID_TN_SETTINGS,
-			WID_TN_SAVE,
-			WID_TN_SMALL_MAP,
-			WID_TN_TOWNS,
-			WID_TN_SUBSIDIES,
-			WID_TN_STATIONS,
-			WID_TN_FINANCES,
-			WID_TN_COMPANIES,
-			WID_TN_STORY,
-			WID_TN_GOAL,
-			WID_TN_GRAPHS,
-			WID_TN_LEAGUE,
-			WID_TN_INDUSTRIES,
-			WID_TN_TRAINS,
-			WID_TN_ROADVEHS,
-			WID_TN_SHIPS,
-			WID_TN_AIRCRAFT,
-			WID_TN_ZOOM_IN,
-			WID_TN_ZOOM_OUT,
-			WID_TN_RAILS,
-			WID_TN_ROADS,
-			WID_TN_TRAMS,
-			WID_TN_WATER,
-			WID_TN_AIR,
-			WID_TN_LANDSCAPE,
-			WID_TN_MUSIC_SOUND,
-			WID_TN_MESSAGES,
-			WID_TN_HELP
-		};
-
-		/* If at least BIGGEST_ARRANGEMENT fit, just spread all the buttons nicely */
-		uint full_buttons = std::max(CeilDiv(width, this->smallest_x), SMALLEST_ARRANGEMENT);
-		if (full_buttons > BIGGEST_ARRANGEMENT) {
+		this->layout = MainToolbarLayout(width, this->smallest_x, _toolbar_mode == ToolbarMode::Lower);
+		if (this->layout.count == MainToolbarLayout::commands) {
 			_toolbar_mode = ToolbarMode::Normal;
-			button_count = arrangeable_count = lengthof(arrange_all);
-			spacer_count = this->spacers;
-			return arrange_all;
+		} else if (_toolbar_mode == ToolbarMode::Normal) {
+			_toolbar_mode = ToolbarMode::Upper;
 		}
-
-		/* Introduce the split toolbar */
-		static const WidgetID * const arrangements[] = { arrange14, arrange15, arrange16, arrange17, arrange18, arrange19, arrange20 };
-
-		button_count = arrangeable_count = full_buttons;
-		spacer_count = this->spacers;
-		return arrangements[full_buttons - SMALLEST_ARRANGEMENT] + ((_toolbar_mode == ToolbarMode::Lower) ? full_buttons : 0);
+		button_count = arrangeable_count = this->layout.count;
+		spacer_count = this->layout.count == MainToolbarLayout::commands ? this->spacers : 0;
+		return this->layout.buttons.data();
 	}
 };
 
@@ -1941,9 +1627,9 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 			return arrange_all;
 		}
 
-		/* Otherwise don't show the date panel and if we can't fit half the buttons and the panels anymore, split the toolbar in two */
-		size_t min_small_width = (lengthof(arrange_switch) - std::size(this->panel_widths)) * this->smallest_x / 2 + this->panel_widths[1];
-		if (width > min_small_width) {
+		/* Keep the date panel and split before the editor buttons become narrower than their icons. */
+		size_t min_small_width = (lengthof(arrange_nopanel) - 1) * this->smallest_x + this->panel_widths[1];
+		if (width >= min_small_width) {
 			width -= this->panel_widths[1];
 			arrangeable_count = lengthof(arrange_nopanel);
 			button_count = arrangeable_count - 1;
@@ -1952,7 +1638,7 @@ class NWidgetScenarioToolbarContainer : public NWidgetToolbarContainer {
 		}
 
 		/* Split toolbar */
-		width -= this->panel_widths[1];
+		width -= std::min(width, this->panel_widths[1]);
 		arrangeable_count = lengthof(arrange_switch) / 2;
 		button_count = arrangeable_count - 1;
 		spacer_count = 0;

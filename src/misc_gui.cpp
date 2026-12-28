@@ -42,6 +42,7 @@
 
 #include "table/strings.h"
 
+#include "ui_layout.h"
 #include "safeguards.h"
 
 
@@ -618,19 +619,11 @@ struct TooltipsWindow : public Window
 
 	Point OnInitialPosition([[maybe_unused]] int16_t sm_width, [[maybe_unused]] int16_t sm_height, [[maybe_unused]] int window_number) override
 	{
-		/* Find the free screen space between the main toolbar at the top, and the statusbar at the bottom.
-		 * Add a fixed distance 2 so the tooltip floats free from both bars.
-		 */
-		int scr_top = GetMainViewTop() + 2;
-		int scr_bot = GetMainViewBottom() - 2;
-
+		const int margin = ScaleGUITrad(2);
+		const int cursor_top = _cursor.pos.y + _cursor.total_offs.y;
 		Point pt;
-
-		/* Correctly position the tooltip position, watch out for window and cursor size
-		 * Clamp value to below main toolbar and above statusbar. If tooltip would
-		 * go below window, flip it so it is shown above the cursor */
-		pt.y = SoftClamp(_cursor.pos.y + _cursor.total_size.y + _cursor.total_offs.y + 5, scr_top, scr_bot);
-		if (pt.y + sm_height > scr_bot) pt.y = std::min(_cursor.pos.y + _cursor.total_offs.y - 5, scr_bot) - sm_height;
+		pt.y = GetTooltipTop(GetMainViewTop() + margin, GetMainViewBottom() - margin,
+				cursor_top, cursor_top + _cursor.total_size.y, ScaleGUITrad(5), sm_height);
 		pt.x = sm_width >= _screen.width ? 0 : SoftClamp(_cursor.pos.x - (sm_width >> 1), 0, _screen.width - sm_width);
 
 		return pt;
@@ -641,7 +634,9 @@ struct TooltipsWindow : public Window
 		if (widget != WID_TT_BACKGROUND) return;
 
 		auto str = this->text.GetDecodedString();
-		size.width  = std::min<uint>(GetStringBoundingBox(str).width, ScaleGUITrad(194));
+		const int padding_width = WidgetDimensions::scaled.framerect.Horizontal() + WidgetDimensions::scaled.fullbevel.Horizontal();
+		const int max_width = std::max(1, _screen.width - padding_width);
+		size.width = std::min<uint>(GetStringBoundingBox(str).width, std::min(max_width, ScaleGUITrad(194)));
 		size.height = GetStringHeight(str, size.width);
 
 		/* Increase slightly to have some space around the box. */

@@ -2139,6 +2139,9 @@ STR_CONFIG_SETTING_ZOOM_LVL_OUT_2X                              :2x
 STR_CONFIG_SETTING_ZOOM_LVL_OUT_4X                              :4x
 STR_CONFIG_SETTING_ZOOM_LVL_OUT_8X                              :8x
 
+STR_CONFIG_SETTING_REFINE_SPRITE_EDGES                          :Refine missing zoom levels: {STRING2}
+STR_CONFIG_SETTING_REFINE_SPRITE_EDGES_HELPTEXT                 :Off repeats source pixels when enlarging. On adjusts edges in generated map and vehicle graphics using existing colours. Supplied zoom levels stay unchanged.
+
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN                              :Highest resolution sprites to use: {STRING2}
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN_HELPTEXT                     :Limit the maximum resolution to use for sprites. Limiting sprite resolution will avoid using high resolution graphics even when available. This can help keep the game appearance unified when using a mix of NewGRF files with and without high resolution graphics
 ###length 3

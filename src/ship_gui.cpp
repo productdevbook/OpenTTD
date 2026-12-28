@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align vehicle icon measurements with the sprite blitter.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -34,12 +35,9 @@ void DrawShipImage(const Vehicle *v, const Rect &r, VehicleID selection, EngineI
 	VehicleSpriteSeq seq;
 	v->GetImage(rtl ? Direction::E : Direction::W, image_type, &seq);
 
-	Rect rect;
-	seq.GetBounds(&rect);
+	const Rect rect = seq.GetGuiBounds();
 
-	int width = UnScaleGUI(rect.Width());
-	int x_offs = UnScaleGUI(rect.left);
-	int x = rtl ? r.right - width - x_offs : r.left - x_offs;
+	int x = rtl ? r.right - rect.right : r.left - rect.left;
 	/* This magic -1 offset is related to the sprite_y_offsets in build_vehicle_gui.cpp */
 	int y = ScaleSpriteTrad(-1) + CentreBounds(r.top, r.bottom, 0);
 
@@ -47,9 +45,7 @@ void DrawShipImage(const Vehicle *v, const Rect &r, VehicleID selection, EngineI
 	if (v->cargo_cap > 0) DrawCargoIconOverlay(x, y, v->cargo_type);
 
 	if (v->index == selection) {
-		x += x_offs;
-		y += UnScaleGUI(rect.top);
-		Rect hr = {x, y, x + width - 1, y + UnScaleGUI(rect.Height()) - 1};
+		Rect hr = rect.Translate(x, y);
 		DrawFrameRect(hr.Expand(WidgetDimensions::scaled.bevel), Colours::White, FrameFlag::BorderOnly);
 	}
 }

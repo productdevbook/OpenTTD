@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: refine missing world zooms when populating the sprite cache.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -10,7 +11,9 @@
 #include "stdafx.h"
 #include "spriteloader/grf.hpp"
 #include "spriteloader/makeindexed.h"
+#include "spriteloader/world_sprite.hpp"
 #include "error_func.h"
+#include "palette_func.h"
 #include "zoom_func.h"
 #include "settings_type.h"
 #include "blitter/factory.hpp"
@@ -221,19 +224,12 @@ static bool ResizeSpriteIn(SpriteLoader::SpriteCollection &sprite, ZoomLevel src
 
 	dest_sprite.AllocateData(tgt, static_cast<size_t>(dest_sprite.width) * dest_sprite.height);
 
-	SpriteLoader::CommonPixel *dst = dest_sprite.data;
-	for (int y = 0; y < dest_sprite.height; y++) {
-		const SpriteLoader::CommonPixel *src_ln = &src_sprite.data[y / scaled_1 * src_sprite.width];
-		for (int x = 0; x < dest_sprite.width; x++) {
-			*dst = src_ln[x / scaled_1];
-			dst++;
-		}
-	}
+	ReplicateSpritePixels(src_sprite, dest_sprite, scaled_1);
 
 	return true;
 }
 
-static void ResizeSpriteOut(SpriteLoader::SpriteCollection &sprite, ZoomLevel zoom)
+static void ResizeSpriteOut(SpriteLoader::SpriteCollection &sprite, ZoomLevel zoom, bool refine_world)
 {
 	const auto &root_sprite = sprite.Root();
 	const auto &src_sprite = sprite[zoom - 1];
@@ -257,7 +253,9 @@ static void ResizeSpriteOut(SpriteLoader::SpriteCollection &sprite, ZoomLevel zo
 		assert(src_ln <= src_end);
 		for (uint x = 0; x < dest_sprite.width; x++) {
 			assert(src < src_ln);
-			if (src + 1 != src_ln && (src + 1)->a != 0) {
+			if (refine_world && zoom == ZoomLevel::In2x && y * 2 + 1 < src_sprite.height && src + 1 != src_ln) {
+				*dst = SampleWorldSpriteBlock(src, src_sprite.width, src_sprite.colours.Test(SpriteComponent::RGB), _cur_palette);
+			} else if (src + 1 != src_ln && (src + 1)->a != 0) {
 				*dst = *(src + 1);
 			} else {
 				*dst = *src;
@@ -361,7 +359,7 @@ static bool PadSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels sprite
 	return true;
 }
 
-static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels sprite_avail, SpriteEncoder *encoder)
+static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels sprite_avail, SpriteEncoder *encoder, bool refine_world)
 {
 	/* Create a fully zoomed image if it does not exist */
 	ZoomLevel first_avail = ZoomLevel::End;
@@ -371,6 +369,17 @@ static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels spr
 		if (zoom != ZoomLevel::Min) {
 			if (!ResizeSpriteIn(sprite, zoom, ZoomLevel::Min)) return false;
 			sprite_avail.Set(ZoomLevel::Min);
+
+			/* Generate each missing high zoom directly from its best native source.
+			 * Sampling an enlarged diagonal back down biases one side of the edge. */
+			if (refine_world && zoom <= ZoomLevel::Normal) {
+				RefineWorldSpriteEdges(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom));
+				if (zoom == ZoomLevel::Normal) {
+					if (!ResizeSpriteIn(sprite, zoom, ZoomLevel::In2x)) return false;
+					RefineWorldSpriteEdges(sprite[zoom], sprite[ZoomLevel::In2x], 2);
+					sprite_avail.Set(ZoomLevel::In2x);
+				}
+			}
 		}
 		break;
 	}
@@ -390,7 +399,7 @@ static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels spr
 			assert(dest_sprite.y_offs == UnScaleByZoom(root_sprite.y_offs, zoom));
 		} else {
 			/* Zoom level is not available, or unusable, so create it */
-			ResizeSpriteOut(sprite, zoom);
+			ResizeSpriteOut(sprite, zoom, refine_world);
 		}
 	}
 
@@ -518,7 +527,8 @@ static void *ReadSprite(const SpriteCache *sc, SpriteID id, SpriteType sprite_ty
 		return s;
 	}
 
-	if (!ResizeSprites(sprite, sprite_avail, encoder)) {
+	const bool refine_world = _settings_client.gui.refine_sprite_edges && IsWorldSpriteForEnlargement(id, sprite_type, _settings_client.gui.sprite_zoom_min);
+	if (!ResizeSprites(sprite, sprite_avail, encoder, refine_world)) {
 		if (id == SPR_IMG_QUERY) UserError("Okay... something went horribly wrong. I couldn't resize the fallback sprite. What should I do?");
 		return (void*)GetRawSprite(SPR_IMG_QUERY, SpriteType::Normal, &allocator, encoder);
 	}

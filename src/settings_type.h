@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: expose optional sprite edge refinement.
  * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * Modified 2026-12-28: add local landscape lighting.
  * This file is part of OpenTTD.
@@ -248,6 +249,7 @@ struct GUISettings {
 	uint8_t window_soft_limit; ///< soft limit of maximum number of non-stickied non-vital windows (0 = no limit)
 	ZoomLevel zoom_min; ///< minimum zoom out level
 	ZoomLevel zoom_max; ///< maximum zoom out level
+	bool refine_sprite_edges; ///< Optionally refine generated zooms of known world and vehicle sprites.
 	ZoomLevel sprite_zoom_min; ///< maximum zoom level at which higher-resolution alternative sprites will be used (if available) instead of scaling a lower resolution sprite
 	uint32_t autosave_interval; ///< how often should we do autosaves?
 	bool threaded_saves; ///< should we do threaded saves?

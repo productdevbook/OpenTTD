@@ -378,7 +378,7 @@ static inline void DrawImageButtons(const Rect &r, WidgetType type, Colours colo
 }
 
 /**
- * Draw a button with image and rext.
+ * Draw a button with image and text.
  * @param r       Rectangle of the button.
  * @param colour  Colour of the button.
  * @param clicked Button is clicked.
@@ -393,11 +393,15 @@ static inline void DrawImageTextButtons(const Rect &r, Colours colour, bool clic
 	DrawFrameRect(r, colour, clicked ? FrameFlag::Lowered : FrameFlags{});
 
 	bool rtl = _current_text_dir == TD_RTL;
-	int image_width = img != 0 ? std::max<int>(GetSquareScaledSpriteSize(img).width, r.Shrink(WidgetDimensions::scaled.framerect).Height()) : 0;
-	Rect r_img = r.Shrink(WidgetDimensions::scaled.framerect).WithWidth(image_width, rtl);
-	Rect r_text = r.Shrink(WidgetDimensions::scaled.framerect).Indent(image_width + WidgetDimensions::scaled.hsep_wide, rtl);
-
+	Rect r_text = r.Shrink(WidgetDimensions::scaled.framerect);
 	if (img != 0) {
+		/* Keep intro labels aligned, but don't let a tall row push text out of the button. */
+		const int icon = GetSquareScaledSpriteSize(img).width;
+		const int gap = WidgetDimensions::scaled.hsep_wide;
+		const int available = r_text.Width() - gap - static_cast<int>(GetStringBoundingBox(text, fs).width);
+		const int image_width = std::max(icon, std::min(r_text.Height(), available));
+		const Rect r_img = r_text.WithWidth(image_width, rtl);
+		r_text = r_text.Indent(image_width + gap, rtl);
 		DrawSpriteIgnorePadding(img, PAL_NONE, r_img, {AlignmentH::Centre, align.v});
 	}
 
@@ -771,18 +775,19 @@ void DrawCaption(const Rect &r, Colours colour, Owner owner, TextColour text_col
  * @param clicked_dropdown The drop-down part is clicked.
  * @param str              Text of the button.
  * @param align            Alignment of the text within the dropdown.
+ * @param fs               Font size used to measure and draw the selected item.
  *
  * @note Magic constants are also used in #NWidgetLeaf::ButtonHit.
  */
-static inline void DrawButtonDropdown(const Rect &r, Colours colour, bool clicked_button, bool clicked_dropdown, std::string_view str, Alignment align)
+static inline void DrawButtonDropdown(const Rect &r, Colours colour, bool clicked_button, bool clicked_dropdown, std::string_view str, Alignment align, FontSize fs)
 {
 	bool rtl = _current_text_dir == TD_RTL;
 
 	Rect text = r.Indent(NWidgetLeaf::dropdown_dimension.width, !rtl);
 	DrawFrameRect(text, colour, clicked_button ? FrameFlag::Lowered : FrameFlags{});
 	if (!str.empty()) {
-		text = text.CentreToHeight(GetCharacterHeight(FontSize::Normal)).Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero);
-		DrawString(text, str, TextColour::Black, align);
+		text = text.CentreToHeight(GetCharacterHeight(fs)).Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero);
+		DrawString(text, str, TextColour::Black, align, false, fs);
 	}
 
 	Rect button = r.WithWidth(NWidgetLeaf::dropdown_dimension.width, !rtl);
@@ -2931,12 +2936,12 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 		case WWT_IMGTEXTBTN:
 		case WWT_PUSHIMGTEXTBTN: {
 			padding = {WidgetDimensions::scaled.framerect.Horizontal(), WidgetDimensions::scaled.framerect.Vertical()};
-			Dimension di = GetSquareScaledSpriteSize(this->widget_data.sprite);
-			Dimension dt = GetStringBoundingBox(GetStringForWidget(w, this), this->text_size);
-			Dimension d2{
-				padding.width + 2 * (di.width + WidgetDimensions::scaled.hsep_wide) + dt.width,
-				padding.height + std::max(di.height, dt.height)
-			};
+			const auto sprite = this->widget_data.sprite;
+			const Dimension di = sprite == 0 ? Dimension{} : GetSquareScaledSpriteSize(sprite);
+			const Dimension dt = GetStringBoundingBox(GetStringForWidget(w, this), this->text_size);
+			const uint height = std::max({di.height, dt.height, size.height > padding.height ? size.height - padding.height : 0U});
+			const uint indent = sprite == 0 ? 0 : height + WidgetDimensions::scaled.hsep_wide;
+			Dimension d2{padding.width + indent + dt.width, padding.height + height};
 			size = maxdim(size, d2);
 			break;
 		}
@@ -2966,6 +2971,7 @@ void NWidgetLeaf::SetupSmallestSize(Window *w)
 		case WWT_TEXTBTN_2: {
 			padding = {WidgetDimensions::scaled.framerect.Horizontal(), WidgetDimensions::scaled.framerect.Vertical()};
 			Dimension d2 = GetStringBoundingBox(GetStringForWidget(w, this), this->text_size);
+			if (this->type == WWT_TEXTBTN_2) d2 = maxdim(d2, GetStringBoundingBox(GetStringForWidget(w, this, true), this->text_size));
 			d2.width += padding.width;
 			d2.height += padding.height;
 			size = maxdim(size, d2);
@@ -3061,7 +3067,7 @@ void NWidgetLeaf::Draw(const Window *w)
 		case WWT_PUSHTXTBTN:
 		case WWT_TEXTBTN_2:
 			DrawFrameRect(r, this->colour, clicked ? FrameFlag::Lowered : FrameFlags{});
-			DrawLabel(r, this->text_colour, GetStringForWidget(w, this, (type & WWT_MASK) == WWT_TEXTBTN_2 && clicked), this->align, this->text_size);
+			DrawLabel(r.Shrink(WidgetDimensions::scaled.framerect), this->text_colour, GetStringForWidget(w, this, (type & WWT_MASK) == WWT_TEXTBTN_2 && clicked), this->align, this->text_size);
 			break;
 
 		case WWT_IMGTEXTBTN:
@@ -3130,12 +3136,12 @@ void NWidgetLeaf::Draw(const Window *w)
 			break;
 
 		case WWT_DROPDOWN:
-			DrawButtonDropdown(r, this->colour, false, clicked, GetStringForWidget(w, this), this->align);
+			DrawButtonDropdown(r, this->colour, false, clicked, GetStringForWidget(w, this), this->align, this->text_size);
 			break;
 
 		case NWID_BUTTON_DROPDOWN:
 		case NWID_PUSHBUTTON_DROPDOWN:
-			DrawButtonDropdown(r, this->colour, clicked, this->disp_flags.Test(NWidgetDisplayFlag::DropdownActive), GetStringForWidget(w, this), this->align);
+			DrawButtonDropdown(r, this->colour, clicked, this->disp_flags.Test(NWidgetDisplayFlag::DropdownActive), GetStringForWidget(w, this), this->align, this->text_size);
 			break;
 
 		default:

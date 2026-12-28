@@ -1,5 +1,5 @@
 /*
- * Modified 2026-12-28: coordinate management window colours.
+ * Modified 2026-12-28: coordinate management window colours and measure vehicle layers.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -3588,9 +3588,11 @@ int GetSingleVehicleWidth(const Vehicle *v, EngineImageType image_type)
 			bool rtl = _current_text_dir == TD_RTL;
 			VehicleSpriteSeq seq;
 			v->GetImage(rtl ? Direction::E : Direction::W, image_type, &seq);
-			Rect rec;
-			seq.GetBounds(&rec);
-			return UnScaleGUI(rec.Width());
+			if (v->type == VehicleType::Aircraft && v->subtype == AIR_HELICOPTER) {
+				VehicleSpriteSeq rotor;
+				return GetAircraftGuiBounds(Aircraft::From(v), image_type, seq, rotor).Width();
+			}
+			return seq.GetGuiBounds().Width();
 	}
 }
 

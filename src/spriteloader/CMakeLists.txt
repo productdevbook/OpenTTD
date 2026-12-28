@@ -6,4 +6,5 @@ add_files(
     sprite_file.cpp
     sprite_file_type.hpp
     spriteloader.hpp
+    world_sprite.hpp
 )
