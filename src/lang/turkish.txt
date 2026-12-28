@@ -2102,7 +2102,7 @@ STR_CONFIG_SETTING_ZOOM_LVL_OUT_4X                              :4x
 STR_CONFIG_SETTING_ZOOM_LVL_OUT_8X                              :8x
 
 STR_CONFIG_SETTING_REFINE_SPRITE_EDGES                          :Eksik yakınlaştırma düzeylerinde kenarları düzelt: {STRING}
-STR_CONFIG_SETTING_REFINE_SPRITE_EDGES_HELPTEXT                 :Kapalıyken büyütme sırasında kaynak pikseller aynen tekrarlanır. Açıkken harita ve araçlar için üretilen görüntülerin kenarları mevcut renklerle düzeltilir. Paketteki özgün boyutlar korunur.
+STR_CONFIG_SETTING_REFINE_SPRITE_EDGES_HELPTEXT                 :Kapalıyken büyütme sırasında kaynak pikseller aynen tekrarlanır. Açıkken harita ve araçlar için üretilen görüntülerde ince çizgiler ve yüzey kenarları düzeltilir. Paketteki özgün boyutlar korunur.
 
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN                              :Kullanılacak en yüksek çözünürlüklü sprite'lar: {STRING}
 STR_CONFIG_SETTING_SPRITE_ZOOM_MIN_HELPTEXT                     :Sprite'lar için kullanılacak maksimum çözünürlüğü sınırlar. Sprite çözünürlüğünü sınırlamak, mevcut olunca bile yüksek çözünürlüklü grafikleri kullanmaktan kaçınacaktır. Bu, yüksek çözünürlüklü grafikleri içeren ve içermeyen NewGRF dosyalarının bir karşımı kullanılırken oyun görünümünü bir arada tutmaya yardımcı olabilir

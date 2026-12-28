@@ -21,11 +21,15 @@ The temperate set provided 4× artwork for 20 of the 1,112 standard vehicle slot
 
 Each row lists the runtime sprite ID, base vehicle group, eligibility for optional edge processing, available zoom levels, dimensions of the resulting 4× canvas and whether the option was enabled. A value of 1 in a native column means the loader found that zoom in the chosen source. An ID outside the standard vehicle ranges is labelled Other. The CSV files contain no artwork.
 
+## Optional edge processing
+
+With refinement enabled, an instrumented cache scan compared the 2× and 4× buffers immediately before and after the line and surface filter. It changed 281 normal slots in temperate, 281 in arctic, 293 in tropical and 355 in Toyland. These are counts of changed slots, not a quality score. The four stadium ground tiles (1479–1482) were among them. The filter uses the same local tests for every eligible slot.
+
 ## Settings and tests
 
 Use **Game Options → Advanced** and search for **Refine missing zoom levels**. The default is off. To reset it from the console, use `setting gui.refine_sprite_edges 0`. Use `setting gui.sprite_zoom_min 0` to allow the highest available source resolution. A source resolution limit of 1× deliberately suppresses higher variants.
 
-The optional setting applies to generated zooms for known map and vehicle IDs. It uses existing colours and protects transparency, colour remapping and animated palette entries. It leaves supplied zooms available. Changing it clears the sprite cache. Saves and multiplayer simulation are unaffected.
+The optional setting applies to generated zooms for known map and vehicle IDs. For narrow strokes it blends opaque RGB samples according to coverage and selects whole palette colours for indexed graphics. It protects transparency, colour remapping and animated palette entries. It leaves supplied zooms available. Changing it clears the sprite cache. Saves and multiplayer simulation are unaffected.
 
 The test suite includes exact replication at six integer scales, checks for protected colours and tests of vehicle bounds, rotors, multihead trains, toolbars and tooltip positions. Run `openttd_test` from the build directory.
 

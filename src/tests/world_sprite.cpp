@@ -158,3 +158,107 @@ TEST_CASE("Exact enlargement repeats all five channels including transparent and
 		}
 	}
 }
+
+TEST_CASE("Thin-stroke reconstruction follows both axes and preserves coverage")
+{
+	Palette palette{};
+	palette.palette[17] = Colour(12, 12, 12);
+	palette.palette[18] = Colour(240, 240, 240);
+	for (bool rgb : {true, false}) {
+		for (bool vertical : {false, true}) {
+			for (bool dark : {false, true}) {
+				for (int scale : {2, 4}) {
+					const Pixel black = rgb ? Pixel{12, 12, 12, 255, 0} : Pixel{0, 0, 0, 255, 17};
+					const Pixel white = rgb ? Pixel{240, 240, 240, 255, 0} : Pixel{0, 0, 0, 255, 18};
+					std::array<Pixel, 81> input;
+					input.fill(dark ? white : black);
+					auto index = [vertical](int x, int y, int width) { return vertical ? x * width + y : y * width + x; };
+					for (int x = 0; x < 9; ++x) input[index(x, 2 + x / 2, 9)] = dark ? black : white;
+
+					SpriteLoader::Sprite src{}, dst{};
+					src.data = input.data();
+					src.width = src.height = 9;
+					src.colours.Set(rgb ? SpriteComponent::RGB : SpriteComponent::Palette);
+					std::array<Pixel, 36 * 36> out{};
+					dst.data = out.data();
+					dst.width = dst.height = 9 * scale;
+					ReplicateSpritePixels(src, dst, scale);
+					RefineSpriteStrokes(src, dst, scale, palette);
+
+					auto brightness = [&](int x, int y) {
+						const Pixel &pixel = out[index(x, y, dst.width)];
+						return rgb ? pixel.r : palette.palette[pixel.m].r;
+					};
+					for (int x = 0; x < dst.width; ++x) {
+						int sum = 0;
+						for (int y = 0; y < dst.height; ++y) sum += brightness(x, y);
+						CHECK(sum == (dark ? 8 * 240 + 12 : 8 * 12 + 240) * scale);
+					}
+					const int before = dark ? 240 : 12;
+					CHECK(brightness(4 * scale, 4 * scale - 1) != before);
+					/* The last subpixel has quarter coverage in RGB and rounds down for indexed art. */
+					const int expected = rgb ? (dark ? 183 : 69) : before;
+					CHECK(brightness(4 * scale + scale - 1, 4 * scale - 1) == expected);
+				}
+			}
+		}
+	}
+}
+
+TEST_CASE("Thin strokes stop at branches, gaps, alpha and remap masks")
+{
+	Palette palette{};
+	const Pixel white{255, 255, 255, 255, 0};
+	for (const Pixel special : {white, Pixel{}, Pixel{1, 2, 3, 128, 0}, Pixel{0, 0, 0, 255, 198}}) {
+		std::array<Pixel, 25> input;
+		input.fill(Pixel{0, 0, 0, 255, 0});
+		input[6] = input[12] = input[13] = white;
+		input[7] = special;
+		SpriteLoader::Sprite src{}, dst{};
+		src.data = input.data();
+		src.width = src.height = 5;
+		src.colours.Set(SpriteComponent::RGB);
+		std::array<Pixel, 400> out{};
+		dst.data = out.data();
+		dst.width = dst.height = 20;
+		ReplicateSpritePixels(src, dst, 4);
+		const auto baseline = out;
+		RefineSpriteStrokes(src, dst, 4, palette);
+		for (size_t i = 0; i < out.size(); ++i) {
+			const auto &a = out[i];
+			const auto &b = baseline[i];
+			REQUIRE(std::tie(a.r, a.g, a.b, a.a, a.m) == std::tie(b.r, b.g, b.b, b.a, b.m));
+		}
+	}
+}
+
+TEST_CASE("Solid diagonal boundaries use local coverage only on continuous surfaces")
+{
+	const Pixel light{220, 220, 220, 255, 0};
+	const Pixel dark{20, 20, 20, 255, 0};
+	Palette palette{};
+	for (int scale : {2, 4}) {
+		for (bool vertical : {false, true}) {
+			for (bool interrupted : {true, false}) {
+				std::array<Pixel, 64> input;
+				auto index = [vertical](int x, int y, int width) { return vertical ? x * width + y : y * width + x; };
+				for (int y = 0; y < 8; ++y) {
+					for (int x = 0; x < 8; ++x) input[index(x, y, 8)] = y <= 1 + x / 2 ? light : dark;
+				}
+				if (interrupted) input[index(3, 2, 8)].m = 198;
+				SpriteLoader::Sprite src{}, dst{};
+				src.data = input.data();
+				src.width = src.height = 8;
+				src.colours.Set(SpriteComponent::RGB);
+				std::array<Pixel, 1024> output{};
+				dst.data = output.data();
+				dst.width = dst.height = 8 * scale;
+				ReplicateSpritePixels(src, dst, scale);
+				RefineSpriteStrokes(src, dst, scale, palette);
+				CHECK(output[index(5 * scale - 1, 4 * scale - 1, dst.width)].r == (interrupted ? 220 : 170));
+				CHECK(output[index(4 * scale, 4 * scale, dst.width)].r == 20);
+				CHECK(output[index(3 * scale, 2 * scale, dst.width)].m == (interrupted ? 198 : 0));
+			}
+		}
+	}
+}

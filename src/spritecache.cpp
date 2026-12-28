@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: follow narrow strokes during optional map enlargement.
  * Modified 2026-12-28: refine missing world zooms when populating the sprite cache.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
@@ -374,9 +375,11 @@ static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels spr
 			 * Sampling an enlarged diagonal back down biases one side of the edge. */
 			if (refine_world && zoom <= ZoomLevel::Normal) {
 				RefineWorldSpriteEdges(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom));
+				RefineSpriteStrokes(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom), _cur_palette);
 				if (zoom == ZoomLevel::Normal) {
 					if (!ResizeSpriteIn(sprite, zoom, ZoomLevel::In2x)) return false;
 					RefineWorldSpriteEdges(sprite[zoom], sprite[ZoomLevel::In2x], 2);
+					RefineSpriteStrokes(sprite[zoom], sprite[ZoomLevel::In2x], 2, _cur_palette);
 					sprite_avail.Set(ZoomLevel::In2x);
 				}
 			}

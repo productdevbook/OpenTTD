@@ -141,4 +141,122 @@ inline void RefineWorldSpriteEdges(const SpriteLoader::Sprite &src, SpriteLoader
 	}
 }
 
+/**
+ * Follow a narrow stroke or a boundary between two solid surfaces. A stroke
+ * must stand out from both sides of the stroke. Reject crossings, ambiguous
+ * branches, isolated dots and any pixels used for transparency or animation.
+ * Move each end of the output strip by equal amounts to retain its thickness.
+ */
+inline void RefineSpriteStrokes(const SpriteLoader::Sprite &src, SpriteLoader::Sprite &dst, int scale, const Palette &palette)
+{
+	using Pixel = SpriteLoader::CommonPixel;
+	assert(scale == 2 || scale == 4);
+	assert(dst.width == src.width * scale && dst.height == src.height * scale);
+	const bool rgb = src.colours.Test(SpriteComponent::RGB);
+	auto light = [&](const Pixel &p) {
+		const Colour c = rgb ? Colour(p.r, p.g, p.b) : palette.palette[p.m];
+		return (2 * c.r + 5 * c.g + c.b) / 8;
+	};
+
+	auto mix = [rgb](const Pixel &a, const Pixel &b, int weight) {
+		if (!rgb || weight == 4) return weight >= 2 ? b : a;
+		auto blend = [weight](int u, int v) { return static_cast<uint8_t>((u * (4 - weight) + v * weight + 2) / 4); };
+		return Pixel{blend(a.r, b.r), blend(a.g, b.g), blend(a.b, b.b), 255, 0};
+	};
+	auto matches = [rgb](const Pixel &a, const Pixel &b) {
+		if (!IsFixedWorldColour(b, rgb)) return false;
+		if (!rgb) return a.m == b.m;
+		return std::abs(a.r - b.r) <= 24 && std::abs(a.g - b.g) <= 24 && std::abs(a.b - b.b) <= 24;
+	};
+	auto displacement = [scale](int i, int previous, int next) {
+		return previous * (2 * scale - 2 * i - 1) + next * (2 * i + 1);
+	};
+
+	for (int axis = 0; axis < 2; ++axis) {
+		const int along = axis == 0 ? 1 : src.width;
+		const int across = axis == 0 ? src.width : 1;
+		const int step = axis == 0 ? 1 : dst.width;
+		const int normal = axis == 0 ? dst.width : 1;
+		const int margin_x = axis == 0 ? 1 : 2;
+		const int margin_y = axis == 0 ? 2 : 1;
+		for (int y = margin_y; y + margin_y < src.height; ++y) {
+			for (int x = margin_x; x + margin_x < src.width; ++x) {
+				const Pixel *p = src.data + static_cast<size_t>(y) * src.width + x;
+				if (!IsFixedWorldColour(*p, rgb)) continue;
+				const int centre = light(*p);
+				const int sign = centre >= 128 ? 1 : -1;
+				auto isolated = [&](const Pixel *q) {
+					for (int side : {-across, across}) {
+						if (!IsFixedWorldColour(q[side], rgb) || sign * (centre - light(q[side])) < 64) return false;
+					}
+					return true;
+				};
+				Pixel *block = dst.data + static_cast<size_t>(y * scale) * dst.width + x * scale;
+				if (!isolated(p)) {
+					/* A surface boundary needs two samples of each colour in
+					 * all three columns. This avoids smoothing texture and text. */
+					if ((axis == 0 ? y + 3 >= src.height : x + 3 >= src.width)) continue;
+					const Pixel &other = p[across];
+					if (!IsFixedWorldColour(other, rgb) || std::abs(centre - light(other)) < 56) continue;
+					if (!matches(*p, p[-across]) || !matches(other, p[2 * across])) continue;
+					auto boundary = [&](int direction) {
+						for (int offset = -1; offset <= 1; ++offset) {
+							const Pixel *q = p + direction + offset * across;
+							if (matches(*p, *q) && matches(other, q[across]) &&
+									matches(*p, q[-across]) && matches(other, q[2 * across])) return offset;
+						}
+						return 2;
+					};
+					const int before = boundary(-along);
+					if (before == 2) continue;
+					const int after = boundary(along);
+					if (after == 2 || before == after || (axis == 1 && before && after)) continue;
+					for (int i = 0; i < scale; ++i) {
+						const int shift = displacement(i, before, after);
+						for (int j = -scale / 2; j < scale / 2; ++j) {
+							const int coverage = std::clamp(shift - 4 * j, 0, 4);
+							block[i * step + (scale + j) * normal] = mix(other, *p, coverage);
+						}
+					}
+					continue;
+				}
+
+				auto trace = [&](int direction) {
+					int found = 2;
+					for (int offset = -1; offset <= 1; ++offset) {
+						const Pixel *q = p + direction + offset * across;
+						if (!matches(*p, *q)) continue;
+						if (found != 2 || !isolated(q)) return 2;
+						found = offset;
+					}
+					return found;
+				};
+				const int previous = trace(-along);
+				if (previous == 2) continue;
+				const int next = trace(along);
+				if (next == 2 || previous == next) continue;
+				/* A 45-degree stroke can be detected from both directions. */
+				if (axis == 1 && previous != 0 && next != 0) continue;
+
+				for (int i = 0; i < scale; ++i) {
+					/* Interpolate the centre line between adjacent column midpoints
+					 * in quarter pixels, sampled at the output pixel centres. */
+					const int shift = displacement(i, previous, next);
+					const int side = shift > 0 ? 1 : -1;
+					const Pixel &background = p[-side * across];
+					Pixel *edge = block + i * step + (side > 0 ? 0 : (scale - 1) * normal);
+					for (int j = 0; 4 * j < std::abs(shift); ++j) {
+						const int weight = std::min(4, std::abs(shift) - 4 * j);
+						Pixel &trailing = edge[j * side * normal];
+						Pixel &leading = edge[(scale + j) * side * normal];
+						if (!IsFixedWorldColour(trailing, rgb) || !IsFixedWorldColour(leading, rgb)) continue;
+						trailing = mix(*p, background, weight);
+						leading = mix(p[side * across], *p, weight);
+					}
+				}
+			}
+		}
+	}
+}
+
 #endif /* SPRITELOADER_WORLD_SPRITE_HPP */

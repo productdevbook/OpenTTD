@@ -22,6 +22,14 @@ The renderer uses supplied high-resolution artwork first. When a larger image is
 
 On Retina Macs the resolution menu shows the actual rendering dimensions. Vehicle lists account for the separate parts of trains and helicopters. Narrow toolbars split into two pages to keep all 30 commands accessible.
 
+### Thin lines at 4× zoom
+
+| Pixel replication | Optional edge refinement |
+| --- | --- |
+| [![Stadium with stepped pitch markings](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/stadium-pixels.png)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/stadium-pixels.png) | [![Same stadium with diagonal lines reconstructed](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/stadium-strokes.png)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/stadium-strokes.png) |
+
+These Mac captures show the same pitch with OpenGFX2 High Def 0.8.1. All four ground tiles supply only the normal zoom. Use `setting gui.refine_sprite_edges 1` to try the filter or `setting gui.refine_sprite_edges 0` for the default pixel replication. The filter follows narrow strokes and contrasting surface boundaries across rows and columns when the sprite enters the cache. It leaves ambiguous intersections and tile boundaries alone, so steps can remain around the centre circle.
+
 ## Try the lighting
 
 Build the `main` branch using the [OpenTTD build instructions](https://github.com/productdevbook/iskele/blob/main/COMPILING.md). Start a game with a 32-bit graphics renderer and search Settings for **Landscape lighting**. You can also use the in-game console.
