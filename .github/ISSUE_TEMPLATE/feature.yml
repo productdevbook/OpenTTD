@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an improvement to İskele.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe a situation in the game and what gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What would make it better?
+      description: Share a possible solution, example or sketch.

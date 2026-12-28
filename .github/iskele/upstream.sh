@@ -5,7 +5,7 @@ case ${1:---check} in
   --check|--prepare) mode=${1:---check} ;;
   *) echo "Usage: $0 [--check|--prepare]" >&2; exit 2 ;;
 esac
-repo=productdevbook/OpenTTD
+repo=productdevbook/iskele
 cd "$(git rev-parse --show-toplevel)"
 git fetch --no-tags https://github.com/OpenTTD/OpenTTD.git refs/heads/master:refs/remotes/upstream/master
 git fetch --no-tags "https://github.com/$repo.git" refs/heads/main:refs/remotes/origin/main refs/heads/master:refs/remotes/origin/master

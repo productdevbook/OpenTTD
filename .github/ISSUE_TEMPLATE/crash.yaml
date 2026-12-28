@@ -1,5 +1,5 @@
 name: Crash
-description: Did OpenTTD crash?
+description: Did İskele crash?
 title: "[Crash]: "
 body:
   - type: markdown
@@ -9,9 +9,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version of OpenTTD
-      description: Fill in below what version of OpenTTD you are using, including your OS.
-      placeholder: ex. 1.11.2, Windows 10
+      label: İskele build and operating system
+      description: Include the build or commit, operating system and any active graphics packs.
+      placeholder: main branch, macOS, OpenGFX2 High Def
     validations:
       required: true
   - type: textarea
@@ -27,11 +27,6 @@ body:
   - type: textarea
     id: crashlogs
     attributes:
-      label: Upload crash files
-      description: With the `crash.log`, `crash.dmp`, and `crash.sav` we can analyze the crash in detail; this way you allow us to easier triage and fix the problem.
-      placeholder: |
-        1. Zip the `crash.log`, `crash.dmp` and `crash.sav`.
-        2. Click on this field.
-        3. Drag and drop the zip file in here.
-    validations:
-      required: true
+      label: Crash log excerpt
+      description: Paste the relevant lines from crash.log after removing personal details. Please avoid uploading raw memory dumps.
+      render: text

@@ -1,5 +1,5 @@
 name: Bug Report
-description: Found a bug in OpenTTD?
+description: Found a bug in İskele?
 title: "[Bug]: "
 body:
   - type: markdown
@@ -9,9 +9,9 @@ body:
   - type: input
     id: version
     attributes:
-      label: Version of OpenTTD
-      description: Fill in below what version of OpenTTD you are using, including your OS.
-      placeholder: ex. 1.11.2, Windows 10
+      label: İskele build and operating system
+      description: Include the build or commit, operating system and any active graphics packs.
+      placeholder: main branch, macOS, OpenGFX2 High Def
     validations:
       required: true
   - type: textarea
