@@ -1,32 +1,18 @@
 # İskele
 
-**An independent OpenTTD fork with day and night lighting, seasonal trees and wind.**
+**An independent OpenTTD fork with a day and night cycle.**
 
-Watch the light change around the clock tower. All three frames come from the same running game on an Apple Silicon Mac, with the camera fixed in place.
+## The classic town
 
-| Night | Dawn | Day |
+These Mac screenshots show the same town with [OpenGFX2 High Def 0.8.1](https://github.com/OpenTTD/OpenGFX2/releases/tag/0.8.1) and no active NewGRFs. Compare the roofs, trees and roads as the light changes. The camera stays in place.
+
+| Day | Twilight | Night |
 | --- | --- | --- |
-| [![Town and clock tower in moonlight](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/night.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/night.webp) | [![Warm light over the same clock tower](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/dawn.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/dawn.webp) | [![Town and grove in daylight](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/day.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/day.webp) |
+| [![Town at day](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/classic-day.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/classic-day.webp) | [![Town at twilight](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/classic-twilight.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/classic-twilight.webp) | [![Town at night](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/classic-night.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/classic-night.webp) |
 
-**Development preview** · [Lighting changes](https://github.com/productdevbook/iskele/pull/1) · [OpenTTD 4K graphics project](https://github.com/productdevbook/openttd-4k)
+Click the **date** at the bottom of the map to choose the lighting, or open **Game Options → General**. For a similar view, start a temperate game with seed 2345 and enter `zoomto 0` and `scrollto instant 56 81` in the console. Map generation also depends on the game version and world settings.
 
-## Street comparison
-
-| Earlier town | Updated streets |
-| --- | --- |
-| [![Town with grass verges](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/town.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/town.webp) | [![Limestone lane markings, wider houses and paved doorsteps](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/street.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/street.webp) |
-
-The two screenshots show the same town on a Mac. With Sokak (MKS2) active, grass verges beside houses use the pack’s paved surface. Road ownership, traffic rules and building placement stay the same. The updated artwork adds dashed limestone markings, wider façades and stone doorsteps. Konak and Mahalle cover all 110 standard town tile IDs across the four climates.
-
-## Towns and controls
-
-| A three-platform station beside the town | Game Options in Turkish |
-| --- | --- |
-| [![Town with timber houses and a glazed railway station](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/station.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/station.webp) | [![General options including lighting and tree season](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/options.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/options.webp) |
-
-Click the **date** at the bottom of the map to switch lighting or preview a season. A sun, sunset or crescent next to the date shows the current light. The same controls are available under **Game Options → General**. These settings are local and do not advance the game calendar.
-
-The station and town screenshot uses separate graphics packs, including Konak for all 31 standard temperate town building types, Sokak for roads and stops, and Gar for conventional rail stations and depots. The engine does not install these packs. The interface colours, caption details and settings layout work without them.
+[Classic 4K launcher for macOS](https://github.com/productdevbook/openttd-4k)
 
 ## Try the lighting
 
@@ -41,35 +27,9 @@ Build the `main` branch using the [OpenTTD build instructions](https://github.co
 
 Pausing the game freezes the cycle. The setting affects your view and leaves the simulation and save format unchanged. Labels and controls stay readable. Some animated colours, especially water, can remain bright. Individual buildings do not have night lighting yet.
 
-The screenshots use OpenGFX2 High Def 0.8.1 with the Meadow, Bosphorus and Koru graphics packs. Those optional graphics are separate from this engine repository. You can try lighting without them.
+## Optional tree animation
 
-## Seasonal trees and wind
-
-| Spring | Summer | Autumn | Winter |
-| --- | --- | --- | --- |
-| [![Koru trees in spring](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season1.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season1.webp) | [![Koru trees in summer](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season2.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season2.webp) | [![Koru trees in autumn](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season3.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season3.webp) | [![Koru trees in winter](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/season4.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/season4.webp) |
-
-The **Bosphorus | Koru** NewGRF is an optional graphics pack. If you have `koru.grf`, place it in your [NewGRF directory](https://github.com/productdevbook/iskele/blob/main/docs/directory_structure.md), enable one edition of Koru in NewGRF Settings and start a **temperate** game in this fork. The engine runs without Koru.
-
-Search Settings for **Tree season** or use the in-game console. The selection is local to your client and leaves the simulation date unchanged.
-
-| Console command | Tree appearance |
-| --- | --- |
-| `setting gui.tree_season 0` | Follow the calendar (default) |
-| `setting gui.tree_season 1` | Spring |
-| `setting gui.tree_season 2` | Summer |
-| `setting gui.tree_season 3` | Autumn |
-| `setting gui.tree_season 4` | Winter |
-
-In calendar mode, trees change in groups on the 1st, 8th, 15th and 22nd of March, June, September and December. Dead trees retain their original sprites.
-
-### Compatibility and quick test
-
-- **MKT3** includes 456 seasonal sprites and 912 wind sprites. Mature trees have 12 frames per season, including a resting frame.
-- **MKT2** supports static seasons when its seasonal set contains 456 sprites. Earlier packs with only 76 seasonal sprites use their ordinary tree graphics.
-- Other climates and tree sprites supplied by a different pack keep their usual appearance.
-
-To check MKT3, find a group of mature deciduous trees, select **Autumn**, enable **Full animation** and unpause at normal zoom or closer. Watch for gusts separated by calm periods and leaves drifting to the ground. Zoom out beyond normal or turn off **Full animation** to see the static autumn foliage. Switch to **Winter** to compare bare branches with evergreen crowns, then select **Follow calendar** to resume seasonal changes.
+Seasonal foliage and wind require compatible graphics in a temperate game. The base set keeps its usual trees. The lighting controls work independently.
 
 ## Contributing to İskele
 

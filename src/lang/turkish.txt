@@ -832,7 +832,7 @@ STR_SMALLMAP_TOOLTIP_DISABLE_ALL_CARGOS                         :{BLACK}Haritada
 STR_SMALLMAP_TOOLTIP_ENABLE_ALL_CARGOS                          :{BLACK}Haritadaki tüm kargo türlerini göster
 
 # Status bar messages
-STR_STATUSBAR_TOOLTIP_LANDSCAPE                                 :{BLACK}Harita aydınlatmasını ve ağaçların mevsimini seçin. Mevsimler için ılıman iklimde Koru gerekir.
+STR_STATUSBAR_TOOLTIP_LANDSCAPE                                 :{BLACK}Harita aydınlatmasını ve ağaçların mevsimini seçin. Mevsimler için ılıman iklim ve uyumlu ağaç grafikleri gerekir.
 STR_STATUSBAR_TOOLTIP_SHOW_LAST_NEWS                            :{BLACK}Son mesajı ya da haberi göster
 STR_STATUSBAR_COMPANY_NAME                                      :{SILVER}- -  {COMPANY}  - -
 STR_STATUSBAR_PAUSED                                            :{YELLOW}* *  DURAKLATILDI  *  *
@@ -1039,7 +1039,7 @@ STR_GAME_OPTIONS_CURRENCY_UAH                                   :Ukrayna Grivnas
 STR_GAME_OPTIONS_CURRENCY_VND                                   :Vietnam Dongu
 
 STR_GAME_OPTIONS_LIGHTING_FRAME                                 :Harita aydınlatması
-STR_GAME_OPTIONS_SEASON_FRAME                                   :Ağaçların mevsimi · Koru
+STR_GAME_OPTIONS_SEASON_FRAME                                   :Ağaçların mevsimi
 STR_GAME_OPTIONS_AUTOSAVE_FRAME                                 :Otomatik Kaydet
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Otomatik kaydetme sıklığını seçin
 
@@ -1716,7 +1716,7 @@ STR_CONFIG_SETTING_DAY_NIGHT_DUSK                               :Alacakaranlık
 STR_CONFIG_SETTING_DAY_NIGHT_NIGHT                              :Gece
 
 STR_CONFIG_SETTING_TREE_SEASON                                  :Ağaçların mevsimi: {STRING}
-STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Ağaçların takvime göre değişmesini sağlayın veya sabit bir mevsim seçin. Ilıman iklimde Koru v2 (MKT2) veya v3 (MKT3) gerekir. Yetişkin ağaçların rüzgârda sallanması için MKT3 kullanın, Tüm animasyonlar seçeneğini açın ve Normal ya da daha yakın bir görünüm seçin.
+STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Ağaçların takvime göre değişmesini sağlayın veya sabit bir mevsim seçin. Ilıman iklim ve uyumlu ağaç grafikleri (MKT2 veya MKT3) gerekir. Yetişkin ağaçların rüzgârda sallanması için MKT3 kullanın, Tüm animasyonlar seçeneğini açın ve Normal ya da daha yakın bir görünüm seçin.
 STR_CONFIG_SETTING_TREE_SEASON_CALENDAR                         :Takvime göre
 STR_CONFIG_SETTING_TREE_SEASON_SPRING                           :İlkbahar
 STR_CONFIG_SETTING_TREE_SEASON_SUMMER                           :Yaz
