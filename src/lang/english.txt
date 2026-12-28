@@ -1,3 +1,4 @@
+# Modified 2026-12-28: add local landscape lighting.
 ##name English (UK)
 ##ownname English (UK)
 ##isocode en_GB
@@ -1732,6 +1733,12 @@ STR_CONFIG_SETTING_SCROLLMODE_LMB                               :Move map with L
 
 STR_CONFIG_SETTING_SMOOTH_SCROLLING                             :Smooth viewport scrolling: {STRING2}
 STR_CONFIG_SETTING_SMOOTH_SCROLLING_HELPTEXT                    :Control how the main view scrolls to a specific position when clicking on the smallmap or when issuing a command to scroll to a specific object on the map. If enabled, the viewport scrolls smoothly, if disabled it jumps directly to the targeted spot
+STR_CONFIG_SETTING_DAY_NIGHT                                    :Landscape lighting: {STRING2}
+STR_CONFIG_SETTING_DAY_NIGHT_HELPTEXT                           :Change the lighting of the map on 32-bit displays. The cycle follows simulation ticks and pauses with the game. One cycle takes about two minutes at normal speed.
+STR_CONFIG_SETTING_DAY_NIGHT_DAY                                :Daylight
+STR_CONFIG_SETTING_DAY_NIGHT_CYCLE                              :Day and night cycle
+STR_CONFIG_SETTING_DAY_NIGHT_DUSK                               :Twilight
+STR_CONFIG_SETTING_DAY_NIGHT_NIGHT                              :Night
 
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT                  :Traditional toolbar menu selection behaviour: {STRING2}
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Choose selection behaviour of toolbar menus. If off, toolbar menus will stay open until a selection is made. If on, toolbar menus will activate when the mouse button is released.

@@ -1,6 +1,8 @@
+# Modified 2026-12-28: register the viewport lighting tests.
 add_test_files(
     alternating_iterator.cpp
     bitmath_func.cpp
+    day_night.cpp
     enum_over_optimisation.cpp
     flatset_type.cpp
     history_func.cpp
