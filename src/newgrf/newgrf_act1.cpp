@@ -11,6 +11,7 @@
 #include "../stdafx.h"
 #include "../debug.h"
 #include "../spritecache.h"
+#include "../tree_season.h"
 #include "newgrf_bytereader.h"
 #include "newgrf_internal.h"
 
@@ -53,8 +54,8 @@ static void NewSpriteSet(ByteReader &buf)
 
 	_cur_gps.AddSpriteSets(feature, _cur_gps.spriteid, first_set, num_sets, num_ents);
 	/* Koru v3 appends twelve frames per season for mature trees. */
-	const bool seasonal = _cur_gps.grffile->grfid == GrfID{"MKT2"} && num_ents == 456;
-	const bool wind = _cur_gps.grffile->grfid == GrfID{"MKT3"} && num_ents == 1368;
+	const bool seasonal = _cur_gps.grffile->grfid == GrfID{"MKT2"} && num_ents == KORU_MKT2_COUNT;
+	const bool wind = _cur_gps.grffile->grfid == GrfID{"MKT3"} && num_ents == KORU_MKT3_COUNT;
 	if ((seasonal || wind) && feature == GrfSpecFeature::Objects && first_set == 0 && num_sets == 1) {
 		_loaded_newgrf_features.seasonal_trees = _cur_gps.spriteid;
 		_loaded_newgrf_features.tree_wind = wind;

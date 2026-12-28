@@ -91,17 +91,17 @@ static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned 
 	constexpr SpriteID first_tree = 0x628;
 	if (bank == 0 || _settings_game.game_creation.landscape != LandscapeType::Temperate || sprite < first_tree) return sprite;
 	const unsigned offset = sprite - first_tree;
-	if (offset >= 19 * 7 || offset % 7 == 6) return sprite;
+	if (offset >= KORU_BASE_COUNT || offset % KORU_STAGES >= KORU_LIVING_STAGES) return sprite;
 
 	const unsigned month = TimerGameCalendar::month;
 	const unsigned day = month % 3 == 2 ? TimerGameCalendar::ConvertDateToYMD(TimerGameCalendar::date).day : 1;
 	const unsigned group = TileHash(TileX(tile), TileY(tile)) + tree;
 	const unsigned season = TreeSeason(_settings_client.gui.tree_season, month, day, group);
-	SpriteID selected = bank + (season * 6 + offset % 7) * 19 + offset / 7;
+	SpriteID selected = bank + TreeSeasonOffset(season, offset);
 	unsigned wind_frame = 0;
-	if (_loaded_newgrf_features.tree_wind && offset % 7 == 3 && _display_opt.Test(DisplayOption::FullAnimation) && _cur_dpi->zoom <= ZoomLevel::Normal) {
+	if (offset % KORU_STAGES == KORU_MATURE_STAGE && TreeWindEnabled(_loaded_newgrf_features.tree_wind, _display_opt.Test(DisplayOption::FullAnimation), _cur_dpi->zoom)) {
 		const unsigned frame = TreeWindFrame(TimerGameTick::counter, TileX(tile), TileY(tile), tree);
-		selected = bank + 456 + (season * 12 + frame) * 19 + offset / 7;
+		selected = bank + TreeWindOffset(season, frame, offset);
 		wind_frame = frame + 1;
 	}
 	if (!SpriteExists(selected) || GetOriginFile(selected) != GetOriginFile(sprite)) return sprite;

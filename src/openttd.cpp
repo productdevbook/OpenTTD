@@ -1254,7 +1254,11 @@ void StateGameLoop()
 		TimerManager<TimerGameTick>::Elapsed(1);
 		if (_settings_client.gui.day_night == 1 && _game_mode == GameMode::Normal) {
 			const auto tick = TimerGameTick::counter;
-			if (LandscapeDarkness(1, tick) != LandscapeDarkness(1, tick - 1)) MarkWholeScreenDirty();
+			if (LandscapeDarkness(1, tick) != LandscapeDarkness(1, tick - 1)) {
+				/* Only 32-bit viewports apply landscape lighting. */
+				Blitter *blitter = BlitterFactory::GetCurrentBlitter();
+				if (blitter != nullptr && blitter->GetScreenDepth() == 32) MarkWholeScreenDirty();
+			}
 		}
 		RunTileLoop();
 		CallVehicleTicks();

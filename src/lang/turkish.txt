@@ -1,3 +1,4 @@
+# Modified 2026-12-28: translate landscape lighting and seasonal tree settings.
 ##name Turkish
 ##ownname Türkçe
 ##isocode tr_TR
@@ -1703,6 +1704,21 @@ STR_CONFIG_SETTING_SCROLLMODE_LMB                               :Sol Fare Tuşu 
 
 STR_CONFIG_SETTING_SMOOTH_SCROLLING                             :Düzgün bakış noktası kaydırması: {STRING}
 STR_CONFIG_SETTING_SMOOTH_SCROLLING_HELPTEXT                    :Küçük haritaya tıklandığında veya harita üzerindeki belli bir nesneye gidilmesi için komut verildiğinde ana görüntünün nasıl kaydırılacağını kontrol eder. Etkinleştirildiğinde harita kayarak ilerler, kapatıldığında ise doğrudan hedeflenen noktaya atlama yapar.
+
+STR_CONFIG_SETTING_DAY_NIGHT                                    :Harita aydınlatması: {STRING}
+STR_CONFIG_SETTING_DAY_NIGHT_HELPTEXT                           :32 bit grafik modunda haritanın aydınlatmasını değiştirir. Gece ve gündüz döngüsü oyunla birlikte duraklar. Normal hızda bir döngü yaklaşık iki dakika sürer.
+STR_CONFIG_SETTING_DAY_NIGHT_DAY                                :Gündüz
+STR_CONFIG_SETTING_DAY_NIGHT_CYCLE                              :Gece ve gündüz döngüsü
+STR_CONFIG_SETTING_DAY_NIGHT_DUSK                               :Alacakaranlık
+STR_CONFIG_SETTING_DAY_NIGHT_NIGHT                              :Gece
+
+STR_CONFIG_SETTING_TREE_SEASON                                  :Ağaçların mevsimi: {STRING}
+STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Ağaçların takvime göre değişmesini sağlayın veya sabit bir mevsim seçin. Ilıman iklimde Koru v2 (MKT2) veya v3 (MKT3) gerekir. Yetişkin ağaçların rüzgârda sallanması için MKT3 kullanın, Tüm animasyonlar seçeneğini açın ve Normal ya da daha yakın bir görünüm seçin.
+STR_CONFIG_SETTING_TREE_SEASON_CALENDAR                         :Takvime göre
+STR_CONFIG_SETTING_TREE_SEASON_SPRING                           :İlkbahar
+STR_CONFIG_SETTING_TREE_SEASON_SUMMER                           :Yaz
+STR_CONFIG_SETTING_TREE_SEASON_AUTUMN                           :Sonbahar
+STR_CONFIG_SETTING_TREE_SEASON_WINTER                           :Kış
 
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT                  :Geleneksel araç çubuğu menüsü seçimi davranışı: {STRING}
 STR_CONFIG_SETTING_TOOLBAR_DROPDOWN_AUTOSELECT_HELPTEXT         :Araç çubuğu seçimi davranışını seçin. Kapalıysa araç çubuğu menüleri seçim yapılana kadar açık kalır. Açıksa araç çubuğu menüleri fare tuşu bırakıldığında aktifleşir.

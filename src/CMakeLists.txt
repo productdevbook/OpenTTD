@@ -1,3 +1,4 @@
+# Modified 2026-12-28: register the local lighting and tree headers.
 add_subdirectory(script)
 add_subdirectory(settingsgen)
 add_subdirectory(strgen)
@@ -140,6 +141,7 @@ add_files(
     currency_type.h
     date_gui.cpp
     date_gui.h
+    day_night.h
     debug.cpp
     debug.h
     debug_type.h
@@ -567,6 +569,7 @@ add_files(
     tree_cmd.h
     tree_gui.cpp
     tree_map.h
+    tree_season.h
     tunnel_map.cpp
     tunnel_map.h
     tunnelbridge.h

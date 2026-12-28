@@ -1734,14 +1734,18 @@ STR_CONFIG_SETTING_SCROLLMODE_LMB                               :Move map with L
 
 STR_CONFIG_SETTING_SMOOTH_SCROLLING                             :Smooth viewport scrolling: {STRING2}
 STR_CONFIG_SETTING_SMOOTH_SCROLLING_HELPTEXT                    :Control how the main view scrolls to a specific position when clicking on the smallmap or when issuing a command to scroll to a specific object on the map. If enabled, the viewport scrolls smoothly, if disabled it jumps directly to the targeted spot
+
 STR_CONFIG_SETTING_DAY_NIGHT                                    :Landscape lighting: {STRING2}
 STR_CONFIG_SETTING_DAY_NIGHT_HELPTEXT                           :Change the lighting of the map on 32-bit displays. The cycle follows simulation ticks and pauses with the game. One cycle takes about two minutes at normal speed.
+###length 4
 STR_CONFIG_SETTING_DAY_NIGHT_DAY                                :Daylight
 STR_CONFIG_SETTING_DAY_NIGHT_CYCLE                              :Day and night cycle
 STR_CONFIG_SETTING_DAY_NIGHT_DUSK                               :Twilight
 STR_CONFIG_SETTING_DAY_NIGHT_NIGHT                              :Night
+
 STR_CONFIG_SETTING_TREE_SEASON                                  :Tree season: {STRING2}
-STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Follow the calendar or preview a season for trees. Requires Koru v2 in the temperate climate.
+STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT                         :Let trees follow the calendar or choose a fixed season. Requires Koru v2 (MKT2) or v3 (MKT3) in the temperate climate. To see mature trees sway, use MKT3, enable Full animation and zoom to Normal or closer.
+###length 5
 STR_CONFIG_SETTING_TREE_SEASON_CALENDAR                         :Follow calendar
 STR_CONFIG_SETTING_TREE_SEASON_SPRING                           :Spring
 STR_CONFIG_SETTING_TREE_SEASON_SUMMER                           :Summer
