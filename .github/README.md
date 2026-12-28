@@ -10,6 +10,16 @@ Watch the light change around the clock tower. All three frames come from the sa
 
 **Development preview** · [Lighting changes](https://github.com/productdevbook/iskele/pull/1) · [OpenTTD 4K graphics project](https://github.com/productdevbook/openttd-4k)
 
+## Towns and controls
+
+| A three-platform station beside the town | Game Options in Turkish |
+| --- | --- |
+| [![Town with timber houses and a glazed railway station](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/station.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/station.webp) | [![General options including lighting and tree season](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/options.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/options.webp) |
+
+Click the **date** at the bottom of the map to switch lighting or preview a season. A sun, sunset or crescent next to the date shows the current light. The same controls are available under **Game Options → General**. These settings are local and do not advance the game calendar.
+
+The station and town screenshot uses separate graphics packs, including Konak for all 31 standard temperate town building types, Sokak for roads and stops, and Gar for conventional rail stations and depots. The engine does not install these packs. The interface colours, caption details and settings layout work without them.
+
 ## Try the lighting
 
 Build the `main` branch using the [OpenTTD build instructions](https://github.com/productdevbook/iskele/blob/main/COMPILING.md). Start a game with a 32-bit graphics renderer and search Settings for **Landscape lighting**. You can also use the in-game console.
