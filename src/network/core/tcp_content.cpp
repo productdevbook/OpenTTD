@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: expose the base set template definition to this translation unit.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -19,6 +20,7 @@
 #include "../../game/game.hpp"
 #include "../../fios.h"
 #include "tcp_content.h"
+#include "../../base_media_func.h"
 
 #include "table/strings.h"
 

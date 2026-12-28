@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add local landscape lighting.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -60,6 +61,7 @@
 #include "game/game.hpp"
 #include "game/game_config.hpp"
 #include "viewport_func.h"
+#include "day_night.h"
 #include "viewport_sprite_sorter.h"
 #include "framerate_type.h"
 #include "industry.h"
@@ -1250,6 +1252,10 @@ void StateGameLoop()
 		}
 		TimerManager<TimerGameEconomy>::Elapsed({});
 		TimerManager<TimerGameTick>::Elapsed(1);
+		if (_settings_client.gui.day_night == 1 && _game_mode == GameMode::Normal) {
+			const auto tick = TimerGameTick::counter;
+			if (LandscapeDarkness(1, tick) != LandscapeDarkness(1, tick - 1)) MarkWholeScreenDirty();
+		}
 		RunTileLoop();
 		CallVehicleTicks();
 		CallLandscapeTick();

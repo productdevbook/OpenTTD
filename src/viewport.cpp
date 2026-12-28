@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add local landscape lighting.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -64,6 +65,8 @@
 #include "core/backup_type.hpp"
 #include "landscape.h"
 #include "viewport_func.h"
+#include "day_night.h"
+#include "timer/timer_game_tick.h"
 #include "station_base.h"
 #include "station_func.h"
 #include "waypoint_base.h"
@@ -1811,6 +1814,31 @@ static void ViewportDrawStrings(ZoomLevel zoom, const StringSpriteToDrawVector *
 	}
 }
 
+/** Tint only the freshly rendered map, before drawing overlays and labels. */
+static void ApplyLandscapeLighting(const DrawPixelInfo &dpi)
+{
+	if (_game_mode != GameMode::Normal || _settings_client.gui.day_night == 0) return;
+	if (BlitterFactory::GetCurrentBlitter()->GetScreenDepth() != 32) return;
+
+	const unsigned darkness = LandscapeDarkness(_settings_client.gui.day_night, TimerGameTick::counter);
+	if (darkness == 0) return;
+
+	const unsigned twilight = std::min(darkness, 64 - darkness);
+	const unsigned red = 256 - 3 * darkness + 2 * twilight;
+	const unsigned green = 256 - 2 * darkness - twilight;
+	const unsigned blue = 256 - darkness - 3 * twilight;
+
+	for (int y = 0; y < dpi.height; ++y) {
+		auto *row = static_cast<Colour *>(dpi.dst_ptr) + y * dpi.pitch;
+		for (int x = 0; x < dpi.width; ++x) {
+			Colour &pixel = row[x];
+			pixel.r = pixel.r * red / 256;
+			pixel.g = pixel.g * green / 256;
+			pixel.b = pixel.b * blue / 256;
+		}
+	}
+}
+
 void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom)
 {
 	_vd.dpi.zoom = vp.zoom;
@@ -1855,6 +1883,7 @@ void ViewportDoDraw(const Viewport &vp, int left, int top, int right, int bottom
 	dp.zoom = ZoomLevel::Min;
 	dp.width = UnScaleByZoom(dp.width, zoom);
 	dp.height = UnScaleByZoom(dp.height, zoom);
+	ApplyLandscapeLighting(dp);
 	AutoRestoreBackup cur_dpi(_cur_dpi, &dp);
 
 	if (vp.overlay != nullptr && vp.overlay->GetCargoMask().Any() && vp.overlay->GetCompanyMask().Any()) {
