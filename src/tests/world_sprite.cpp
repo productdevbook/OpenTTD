@@ -262,3 +262,70 @@ TEST_CASE("Solid diagonal boundaries use local coverage only on continuous surfa
 		}
 	}
 }
+
+TEST_CASE("Contour interpolation is bounded and respects masks and previously drawn strokes")
+{
+	const Pixel base{55, 74, 51, 255, 0};
+	const Pixel tone{78, 64, 60, 255, 0};
+	for (int scale : {2, 4}) {
+		for (int mode = 0; mode < 7; ++mode) {
+			std::array<Pixel, 4> input{base, tone, base, base};
+			if (mode == 1) input[0].a = 128;
+			if (mode == 2) input[3].m = 198;
+			if (mode == 3) input[1].a = 0;
+			if (mode == 4) input[3] = tone; // Vertical edge.
+			SpriteLoader::Sprite src{}, dst{};
+			src.data = input.data();
+			src.width = src.height = 2;
+			src.colours.Set(mode == 5 ? SpriteComponent::Palette : SpriteComponent::RGB);
+			std::array<Pixel, 64> output{};
+			dst.data = output.data();
+			dst.width = dst.height = 2 * scale;
+			ReplicateSpritePixels(src, dst, scale);
+			if (mode == 6) output[scale * dst.width + scale].r = 240;
+			const auto old = output;
+			RefineSpriteContours(src, dst, scale);
+			int changed = 0;
+			for (int i = 0; i < dst.width * dst.height; ++i) {
+				const auto &a = old[i];
+				const auto &b = output[i];
+				CHECK(a.a == b.a);
+				CHECK(a.m == b.m);
+				if (a.r == b.r && a.g == b.g && a.b == b.b) continue;
+				++changed;
+				CHECK(b.r >= 55);
+				CHECK(b.r <= 78);
+				CHECK(b.g >= 64);
+				CHECK(b.g <= 74);
+				CHECK(b.b >= 51);
+				CHECK(b.b <= 60);
+			}
+			CHECK((changed > 0) == (mode == 0));
+		}
+	}
+}
+
+TEST_CASE("Diagonal continuation connects strokes without rounding isolated points")
+{
+	for (int scale : {2, 4}) {
+		for (bool diagonal : {false, true}) {
+			std::array<Pixel, 36> input;
+			input.fill(Pixel{20, 20, 20, 255, 0});
+			const Pixel ink{220, 220, 220, 255, 0};
+			input[14] = ink;
+			if (diagonal) input[7] = input[21] = input[28] = ink;
+			SpriteLoader::Sprite src{}, dst{};
+			src.data = input.data();
+			src.width = src.height = 6;
+			src.colours.Set(SpriteComponent::RGB);
+			std::array<Pixel, 576> out{};
+			dst.data = out.data();
+			dst.width = dst.height = scale * 6;
+			ReplicateSpritePixels(src, dst, scale);
+			RefineSpriteContours(src, dst, scale);
+			int centre = 3 * scale;
+			CHECK(out[centre * dst.width + centre - 1].r == (diagonal ? (scale == 2 ? 120 : 220) : 20));
+			CHECK(out[(centre - 1) * dst.width + centre - 1].r == 220);
+		}
+	}
+}

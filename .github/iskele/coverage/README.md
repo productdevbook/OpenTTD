@@ -25,6 +25,12 @@ Each row lists the runtime sprite ID, base vehicle group, eligibility for option
 
 With refinement enabled, an instrumented cache scan compared the 2× and 4× buffers immediately before and after the line and surface filter. It changed 281 normal slots in temperate, 281 in arctic, 293 in tropical and 355 in Toyland. These are counts of changed slots, not a quality score. The four stadium ground tiles (1479–1482) were among them. The filter uses the same local tests for every eligible slot.
 
+### Contours and textures
+
+The second pass checks the four samples around each RGB pixel junction. It skips transparency, recolour masks, indexed sprites, straight boundaries and patches already changed by the first pass. Where a diagonal continues into neighbouring pixels, it estimates how much of each output pixel the edge covers. In low-contrast textures it applies half the bilinear correction to reduce visible blocks.
+
+An additional scan compared the buffers immediately before and after this second pass. It changed 381 slots in temperate, 369 in arctic, 369 in tropical and 383 in Toyland. These sets can overlap with the first-pass counts. No alpha or remap channel changes were detected. A tile has no access to the artwork of its neighbours, so a curve crossing a tile boundary may retain steps.
+
 ## Settings and tests
 
 Use **Game Options → Advanced** and search for **Refine missing zoom levels**. The default is off. To reset it from the console, use `setting gui.refine_sprite_edges 0`. Use `setting gui.sprite_zoom_min 0` to allow the highest available source resolution. A source resolution limit of 1× deliberately suppresses higher variants.

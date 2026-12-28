@@ -376,10 +376,12 @@ static bool ResizeSprites(SpriteLoader::SpriteCollection &sprite, ZoomLevels spr
 			if (refine_world && zoom <= ZoomLevel::Normal) {
 				RefineWorldSpriteEdges(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom));
 				RefineSpriteStrokes(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom), _cur_palette);
+				RefineSpriteContours(sprite[zoom], sprite.Root(), ScaleByZoom(1, zoom));
 				if (zoom == ZoomLevel::Normal) {
 					if (!ResizeSpriteIn(sprite, zoom, ZoomLevel::In2x)) return false;
 					RefineWorldSpriteEdges(sprite[zoom], sprite[ZoomLevel::In2x], 2);
 					RefineSpriteStrokes(sprite[zoom], sprite[ZoomLevel::In2x], 2, _cur_palette);
+					RefineSpriteContours(sprite[zoom], sprite[ZoomLevel::In2x], 2);
 					sprite_avail.Set(ZoomLevel::In2x);
 				}
 			}

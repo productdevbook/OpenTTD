@@ -259,4 +259,112 @@ inline void RefineSpriteStrokes(const SpriteLoader::Sprite &src, SpriteLoader::S
 	}
 }
 
+/**
+ * Work between source pixel centres. Each 2x2 neighbourhood owns a disjoint
+ * square in the output, so the result does not depend on traversal order.
+ * Never mix palette indices, company colours or partial alpha.
+ */
+inline void RefineSpriteContours(const SpriteLoader::Sprite &src, SpriteLoader::Sprite &dst, int scale)
+{
+	using Pixel = SpriteLoader::CommonPixel;
+	assert(scale == 2 || scale == 4);
+	assert(dst.width == src.width * scale && dst.height == src.height * scale);
+	if (!src.colours.Test(SpriteComponent::RGB)) return;
+
+	auto distance = [](const Pixel &a, const Pixel &b) {
+		return std::max({std::abs(a.r - b.r), std::abs(a.g - b.g), std::abs(a.b - b.b)});
+	};
+	auto luma = [](const Pixel &p) { return (2 * p.r + 5 * p.g + p.b) / 8; };
+	const int unit = 2 * scale;
+	const int area = unit * unit;
+
+	for (int y = 0; y + 1 < src.height; ++y) {
+		for (int x = 0; x + 1 < src.width; ++x) {
+			const Pixel *p = src.data + static_cast<size_t>(y) * src.width + x;
+			const Pixel q[] = {p[0], p[1], p[src.width], p[src.width + 1]};
+			if (!std::ranges::all_of(q, [](const Pixel &v) { return IsFixedWorldColour(v, true); })) continue;
+
+			const int spread = std::max({distance(q[0], q[1]), distance(q[0], q[2]), distance(q[0], q[3])});
+			if (spread == 0) continue;
+			/* Keep straight horizontal and vertical boundaries sharp. */
+			if ((distance(q[0], q[1]) == 0 && distance(q[2], q[3]) == 0) ||
+					(distance(q[0], q[2]) == 0 && distance(q[1], q[3]) == 0)) continue;
+			const bool texture = spread <= 36 && distance(q[1], q[2]) <= 36 &&
+					distance(q[1], q[3]) <= 36 && distance(q[2], q[3]) <= 36;
+			int corner = -1;
+			bool diagonal = false;
+			if (!texture) {
+				if (x == 0 || y == 0 || x + 2 >= src.width || y + 2 >= src.height) continue;
+				/* Look for a lone corner continuing diagonally, or two
+				 * diagonal points surrounded by a contrasting background. */
+				for (int k = 0; k < 4; ++k) {
+					const int contrast = luma(q[k]) - luma(q[k ^ 1]);
+					if (std::abs(contrast) < 70 || distance(q[k ^ 1], q[k ^ 2]) > 40) continue;
+					const bool pair = distance(q[k], q[k ^ 3]) <= 24;
+					if (!pair && distance(q[k ^ 1], q[k ^ 3]) > 40) continue;
+					const int dx = (k & 1) ? 1 : -1;
+					const int dy = (k & 2) ? src.width : -src.width;
+					const Pixel *base = p + (k & 1) + (k >> 1) * src.width;
+					auto same = [&](int offset) {
+						return IsFixedWorldColour(base[offset], true) && distance(q[k], base[offset]) <= 28;
+					};
+					if (same(dx) && same(dy)) continue;
+					if (!same(dx - dy) && !same(dy - dx) && !same(dx + dy)) continue;
+					if (pair && !same(dx + dy) && !same(dx) && !same(dy)) continue;
+					/* Two competing diagonals are a texture, not a contour. */
+					if (pair && corner >= 0 && (corner ^ k) != 3) {
+						corner = -1;
+						break;
+					}
+					corner = k;
+					diagonal = pair;
+					if (!pair) break;
+				}
+				if (corner < 0) continue;
+			}
+
+			/* The stroke fitter already handles long edges. Never process
+			 * a footprint twice, even if only its outside pixel changed. */
+			Pixel *start = dst.data + static_cast<size_t>(y * scale + scale / 2) * dst.width + x * scale + scale / 2;
+			bool claimed = false;
+			for (int j = 0; !claimed && j < scale; ++j) {
+				for (int i = 0; i < scale; ++i) {
+					const auto &original = q[(j >= scale / 2 ? 2 : 0) + (i >= scale / 2)];
+					if (distance(start[j * dst.width + i], original) != 0) {
+						claimed = true;
+						break;
+					}
+				}
+			}
+			if (claimed) continue;
+			for (int j = 0; j < scale; ++j) {
+				auto *row = start + j * dst.width;
+				for (int i = 0; i < scale; ++i) {
+					const int u = 2 * i + 1, v = 2 * j + 1;
+					Pixel &out = row[i];
+					if (texture) {
+						/* Limit smoothing to half the local bilinear correction. */
+						auto sample = [&](uint8_t Pixel::*channel) {
+							int top = (unit - u) * (q[0].*channel) + u * (q[1].*channel);
+							int bottom = (unit - u) * (q[2].*channel) + u * (q[3].*channel);
+							return static_cast<uint8_t>(((unit - v) * top + v * bottom + area * (out.*channel) + area) / (2 * area));
+						};
+						out = {sample(&Pixel::r), sample(&Pixel::g), sample(&Pixel::b), 255, 0};
+					} else {
+						int a = (corner & 1) ? unit - u : u;
+						int b = (corner & 2) ? unit - v : v;
+						int coverage = diagonal ? 3 * area / 2 - 2 * unit * std::abs(a - b) :
+								3 * (unit - a) * (unit - b) - 3 * area / 4;
+						coverage = std::clamp(coverage, 0, area);
+						const Pixel &line = q[corner];
+						const Pixel &ground = q[corner ^ (a > b ? 1 : 2)];
+						auto mix = [&](int c, int g) { return static_cast<uint8_t>((coverage * c + (area - coverage) * g + area / 2) / area); };
+						out = {mix(line.r, ground.r), mix(line.g, ground.g), mix(line.b, ground.b), 255, 0};
+					}
+				}
+			}
+		}
+	}
+}
+
 #endif /* SPRITELOADER_WORLD_SPRITE_HPP */

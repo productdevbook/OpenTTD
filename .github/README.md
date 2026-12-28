@@ -28,7 +28,7 @@ On Retina Macs the resolution menu shows the actual rendering dimensions. Vehicl
 | --- | --- |
 | [![Stadium with stepped pitch markings](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/stadium-pixels.png)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/stadium-pixels.png) | [![Same stadium with diagonal lines reconstructed](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/stadium-strokes.png)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/stadium-strokes.png) |
 
-These Mac captures show the same pitch with OpenGFX2 High Def 0.8.1. All four ground tiles supply only the normal zoom. Use `setting gui.refine_sprite_edges 1` to try the filter or `setting gui.refine_sprite_edges 0` for the default pixel replication. The filter follows narrow strokes and contrasting surface boundaries across rows and columns when the sprite enters the cache. It leaves ambiguous intersections and tile boundaries alone, so steps can remain around the centre circle.
+These Mac captures show the same pitch with OpenGFX2 High Def 0.8.1. All four ground tiles supply only the normal zoom. Use `setting gui.refine_sprite_edges 1` to try the filter or `setting gui.refine_sprite_edges 0` for the default pixel replication. The filter follows narrow strokes and contrasting surface boundaries when the sprite enters the cache. A second pass uses local colour and diagonal continuity to treat unprocessed RGB patches. [Compare the first pass alone](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/stadium-lines.png). It leaves ambiguous intersections and tile boundaries alone, so steps can remain around the centre circle.
 
 ## Try the lighting
 
