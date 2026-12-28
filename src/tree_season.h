@@ -9,6 +9,8 @@
 #ifndef TREE_SEASON_H
 #define TREE_SEASON_H
 
+#include <cstdint>
+
 /** Spread budding and leaf loss across four weeks of each transition month. */
 constexpr unsigned TreeSeason(unsigned mode, unsigned month, unsigned day, unsigned group)
 {
@@ -19,10 +21,25 @@ constexpr unsigned TreeSeason(unsigned mode, unsigned month, unsigned day, unsig
 	return season;
 }
 
-/** A breeze crosses neighbouring tiles with a small delay. */
+/**
+ * A gust travels one tile along either map axis per five-tick step. Each tree on
+ * a tile samples the same wave with a small phase offset. Unsigned wrap
+ * also gives tiles ahead of the origin a valid phase at tick zero.
+ */
 constexpr unsigned TreeWindFrame(uint64_t tick, unsigned x, unsigned y, unsigned tree)
 {
-	return (tick / 5 + 11 * x + y + tree) % 12;
+	const uint64_t step = tick / 5 + y + tree - x;
+
+	/* Stagger the start within each 32-step window without consuming game RNG.
+	 * Eleven moving frames leave at least six calm steps between gusts. */
+	uint32_t window = static_cast<uint32_t>(step >> 5);
+	window ^= window >> 16;
+	window *= 0x7feb352dU;
+	window ^= window >> 15;
+	const unsigned start = 1 + (window & 15);
+	const unsigned phase = step & 31;
+	if (phase < start || phase >= start + 11) return 0;
+	return phase - start + 1;
 }
 
 #endif /* TREE_SEASON_H */

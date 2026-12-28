@@ -20,7 +20,7 @@
 #include "gfx_func.h"
 #include "gfx_type.h"
 #include "transparency.h"
-#include <set>
+#include <map>
 #include "timer/timer.h"
 #include "timer/timer_game_calendar.h"
 #include "viewport_func.h"
@@ -63,17 +63,29 @@ static const IntervalTimer<TimerGameCalendar> _seasonal_tree_timer({TimerGameCal
 	if (day <= 22 && day % 7 == 1) MarkWholeScreenDirty();
 });
 
-/** Only schedule another redraw for tiles drawn at close zoom since the last frame. */
-static std::set<TileIndex> _wind_tiles;
+/** Remember the last visible frame plus one for each tree. Zero means no wind sprite. */
+using WindFrames = std::array<uint8_t, 4>;
+static std::map<TileIndex, WindFrames> _wind_tiles;
+
 static const IntervalTimer<TimerGameTick> _tree_wind_timer({TimerGameTick::Priority::None, 5}, [](auto) {
-	for (TileIndex tile : _wind_tiles) {
-		if (tile < Map::Size() && IsTileType(tile, TileType::Trees)) MarkTileDirtyByTile(tile);
-	}
-	_wind_tiles.clear();
+	const bool enabled = _loaded_newgrf_features.tree_wind && _display_opt.Test(DisplayOption::FullAnimation);
+	std::erase_if(_wind_tiles, [enabled](const auto &entry) {
+		const auto &[tile, frames] = entry;
+		if (tile >= Map::Size() || !IsTileType(tile, TileType::Trees)) return true;
+
+		/* Keep calm tiles asleep until a gust reaches one of their trees. */
+		for (unsigned i = 0; i < frames.size(); ++i) {
+			if (frames[i] == 0) continue;
+			if (enabled && frames[i] == 1 + TreeWindFrame(TimerGameTick::counter, TileX(tile), TileY(tile), i)) continue;
+			MarkTileDirtyByTile(tile);
+			return true;
+		}
+		return false;
+	});
 });
 
 /** Keep the original growth and decay stages and respect other sprite overrides. */
-static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned tree)
+static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned tree, WindFrames &frames)
 {
 	const SpriteID bank = _loaded_newgrf_features.seasonal_trees;
 	constexpr SpriteID first_tree = 0x628;
@@ -86,12 +98,14 @@ static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned 
 	const unsigned group = TileHash(TileX(tile), TileY(tile)) + tree;
 	const unsigned season = TreeSeason(_settings_client.gui.tree_season, month, day, group);
 	SpriteID selected = bank + (season * 6 + offset % 7) * 19 + offset / 7;
+	unsigned wind_frame = 0;
 	if (_loaded_newgrf_features.tree_wind && offset % 7 == 3 && _display_opt.Test(DisplayOption::FullAnimation) && _cur_dpi->zoom <= ZoomLevel::Normal) {
 		const unsigned frame = TreeWindFrame(TimerGameTick::counter, TileX(tile), TileY(tile), tree);
 		selected = bank + 456 + (season * 12 + frame) * 19 + offset / 7;
-		_wind_tiles.insert(tile);
+		wind_frame = frame + 1;
 	}
 	if (!SpriteExists(selected) || GetOriginFile(selected) != GetOriginFile(sprite)) return sprite;
+	frames[tree] = wind_frame;
 	return selected;
 }
 
@@ -729,6 +743,7 @@ static void DrawTile_Trees(TileInfo *ti)
 	StartSpriteCombine();
 
 	TreeListEnt te[4];
+	WindFrames frames{};
 
 	/* put the trees to draw in a list */
 	uint trees = GetTreeCount(ti->tile);
@@ -737,13 +752,15 @@ static void DrawTile_Trees(TileInfo *ti)
 		SpriteID sprite = s[0].sprite + to_underlying(i == trees - 1 ? GetTreeGrowth(ti->tile) : TreeGrowthStage::Grown);
 		PaletteID pal = s[0].pal;
 
-		te[i].sprite = GetSeasonalTreeSprite(sprite, ti->tile, i);
+		te[i].sprite = GetSeasonalTreeSprite(sprite, ti->tile, i, frames);
 		te[i].pal    = pal;
 		te[i].x = d->x;
 		te[i].y = d->y;
 		s++;
 		d++;
 	}
+
+	if (frames != WindFrames{}) _wind_tiles.insert_or_assign(ti->tile, frames);
 
 	/* draw them in a sorted way */
 	int z = ti->z + GetSlopeMaxPixelZ(ti->tileh) / 2;
