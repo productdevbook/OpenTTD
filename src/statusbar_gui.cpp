@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add local landscape controls to the date panel.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -10,6 +11,14 @@
 #include "stdafx.h"
 #include "core/backup_type.hpp"
 #include "gfx_func.h"
+#include "palette_func.h"
+#include "day_night.h"
+#include "timer/timer_game_tick.h"
+#include "dropdown_type.h"
+#include "dropdown_func.h"
+#include "settings_gui.h"
+#include "newgrf.h"
+#include "blitter/factory.hpp"
 #include "news_func.h"
 #include "company_func.h"
 #include "string_func.h"
@@ -53,6 +62,33 @@ static bool DrawScrollingStatusText(const NewsItem &ni, int scroll_pos, int left
 	return (_current_text_dir == TD_RTL) ? (pos < right - left) : (pos + width > 0);
 }
 
+/** Draw a small sun, sunset or crescent next to the date, aligned to the GUI pixel grid. */
+static void DrawSkyIndicator(Rect &text, const Rect &panel)
+{
+	const int gap = ScaleGUITrad(14);
+	const int size = ScaleGUITrad(9);
+	if (text.Width() < gap || panel.Height() < size) return;
+	const bool rtl = _current_text_dir == TD_RTL;
+	const int left = rtl ? text.right - size : text.left + ScaleGUITrad(1);
+	const int top = CentreBounds(panel.top, panel.bottom, size);
+	if (rtl) text.right -= gap;
+	else text.left += gap;
+
+	const auto darkness = BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32 ?
+		LandscapeDarkness(_settings_client.gui.day_night, TimerGameTick::counter) : 0;
+	constexpr uint16_t sun[] = {0x010, 0x092, 0x038, 0x07c, 0x17d, 0x07c, 0x038, 0x092, 0x010};
+	constexpr uint16_t dusk[] = {0x000, 0x010, 0x082, 0x038, 0x07c, 0x000, 0x1ff, 0x000, 0x07c};
+	constexpr uint16_t moon[] = {0x038, 0x01c, 0x00e, 0x00e, 0x00e, 0x11e, 0x0fc, 0x078, 0x000};
+	const auto *icon = darkness < 16 ? sun : darkness < 48 ? dusk : moon;
+	const auto colour = GetColourGradient(darkness < 16 ? Colours::Yellow : darkness < 48 ? Colours::Orange : Colours::Cream, Shade::Lighter);
+	for (int y = 0; y < 9; ++y) {
+		for (int x = 0; x < 9; ++x) {
+			if ((icon[y] & (1U << x)) == 0) continue;
+			GfxFillRect(left + ScaleGUITrad(x), top + ScaleGUITrad(y), left + ScaleGUITrad(x + 1) - 1, top + ScaleGUITrad(y + 1) - 1, colour);
+		}
+	}
+}
+
 struct StatusBarWindow : Window {
 	bool saving = false;
 	int ticker_scroll = TICKER_STOP;
@@ -85,6 +121,7 @@ struct StatusBarWindow : Window {
 		switch (widget) {
 			case WID_S_LEFT:
 				d = GetStringBoundingBox(GetString(STR_JUST_DATE_LONG, GetParamMaxValue(TimerGameCalendar::DateAtStartOfYear(CalendarTime::MAX_YEAR).base())));
+				d.width += ScaleGUITrad(14);
 				break;
 
 			case WID_S_RIGHT: {
@@ -110,7 +147,7 @@ struct StatusBarWindow : Window {
 		tr.top = CentreBounds(r.top, r.bottom, GetCharacterHeight(FontSize::Normal));
 		switch (widget) {
 			case WID_S_LEFT:
-				/* Draw the date */
+				DrawSkyIndicator(tr, r);
 				DrawString(tr, GetString(STR_JUST_DATE_LONG, TimerGameCalendar::date), TextColour::White, AlignmentH::Centre);
 				break;
 
@@ -183,9 +220,40 @@ struct StatusBarWindow : Window {
 		}
 	}
 
+	void ShowLandscapeMenu()
+	{
+		DropDownList list;
+		const bool lighting = BlitterFactory::GetCurrentBlitter()->GetScreenDepth() == 32;
+		for (int i = 0; i < LIGHTING_CHOICES; ++i) {
+			list.push_back(MakeDropDownListCheckedItem(i == _settings_client.gui.day_night, STR_CONFIG_SETTING_DAY_NIGHT_DAY + i, i, !lighting));
+		}
+		list.push_back(MakeDropDownListDividerItem());
+		const bool seasons = _loaded_newgrf_features.seasonal_trees != 0 && _settings_game.game_creation.landscape == LandscapeType::Temperate;
+		for (int i = 0; i < SEASON_CHOICES; ++i) {
+			list.push_back(MakeDropDownListCheckedItem(i == _settings_client.gui.tree_season, STR_CONFIG_SETTING_TREE_SEASON_CALENDAR + i, LIGHTING_CHOICES + i, !seasons));
+		}
+		const Rect anchor = this->GetWidget<NWidgetBase>(WID_S_LEFT)->GetCurrentRect();
+		ShowDropDownListAt(this, std::move(list), -1, WID_S_LEFT, anchor, Colours::Cream);
+		this->LowerWidget(WID_S_LEFT);
+		this->SetWidgetDirty(WID_S_LEFT);
+	}
+
+	bool OnTooltip(Point, WidgetID widget, TooltipCloseCondition) override
+	{
+		return widget == WID_S_LEFT && this->FindChildWindow(WindowClass::DropdownMenu) != nullptr;
+	}
+
+	void OnDropdownSelect(WidgetID widget, int index, int) override
+	{
+		if (widget != WID_S_LEFT || index < 0 || index >= LIGHTING_CHOICES + SEASON_CHOICES) return;
+		const bool season = index >= LIGHTING_CHOICES;
+		SetLandscapeChoice(season, season ? index - LIGHTING_CHOICES : index);
+	}
+
 	void OnClick([[maybe_unused]] Point pt, WidgetID widget, [[maybe_unused]] int click_count) override
 	{
 		switch (widget) {
+			case WID_S_LEFT:   this->ShowLandscapeMenu(); break;
 			case WID_S_MIDDLE: ShowLastNewsMessage(); break;
 			case WID_S_RIGHT:  if (_local_company != COMPANY_SPECTATOR) ShowCompanyFinances(_local_company); break;
 			default: ResetObjectToPlace();
@@ -213,9 +281,9 @@ struct StatusBarWindow : Window {
 
 static constexpr std::initializer_list<NWidgetPart> _nested_main_status_widgets = {
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_PANEL, Colours::Grey, WID_S_LEFT), SetMinimalSize(140, 12), EndContainer(),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_S_MIDDLE), SetMinimalSize(40, 12), SetToolTip(STR_STATUSBAR_TOOLTIP_SHOW_LAST_NEWS), SetResize(1, 0),
-		NWidget(WWT_PUSHBTN, Colours::Grey, WID_S_RIGHT), SetMinimalSize(140, 12),
+		NWidget(WWT_PANEL, Colours::DarkBlue, WID_S_LEFT), SetMinimalSize(140, 14), SetToolTip(STR_STATUSBAR_TOOLTIP_LANDSCAPE), EndContainer(),
+		NWidget(WWT_PUSHBTN, Colours::DarkBlue, WID_S_MIDDLE), SetMinimalSize(40, 12), SetToolTip(STR_STATUSBAR_TOOLTIP_SHOW_LAST_NEWS), SetResize(1, 0),
+		NWidget(WWT_PUSHBTN, Colours::DarkBlue, WID_S_RIGHT), SetMinimalSize(140, 12),
 	EndContainer(),
 };
 

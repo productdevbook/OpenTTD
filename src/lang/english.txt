@@ -419,7 +419,7 @@ STR_TOOLBAR_TOOLTIP_SWITCH_TOOLBAR                              :{BLACK}Switch t
 
 # Extra tooltips for the scenario editor toolbar
 STR_SCENEDIT_TOOLBAR_SAVE_SCENARIO_LOAD_SCENARIO_TOOLTIP        :{BLACK}Save scenario, load scenario, abandon scenario editor, exit
-STR_SCENEDIT_TOOLBAR_OPENTTD                                    :{YELLOW}OpenTTD
+STR_SCENEDIT_TOOLBAR_OPENTTD                                    :{YELLOW}İskele
 STR_SCENEDIT_TOOLBAR_SCENARIO_EDITOR                            :{YELLOW}Scenario Editor
 STR_SCENEDIT_TOOLBAR_MOVE_THE_STARTING_DATE_BACKWARD_TOOLTIP    :{BLACK}Move the starting date backward 1 year
 STR_SCENEDIT_TOOLBAR_MOVE_THE_STARTING_DATE_FORWARD_TOOLTIP     :{BLACK}Move the starting date forward 1 year
@@ -862,6 +862,7 @@ STR_SMALLMAP_TOOLTIP_DISABLE_ALL_CARGOS                         :{BLACK}Display 
 STR_SMALLMAP_TOOLTIP_ENABLE_ALL_CARGOS                          :{BLACK}Display all cargoes on the map
 
 # Status bar messages
+STR_STATUSBAR_TOOLTIP_LANDSCAPE                                 :{BLACK}Choose landscape lighting and tree season. Seasons require Koru in a temperate game.
 STR_STATUSBAR_TOOLTIP_SHOW_LAST_NEWS                            :{BLACK}Show last message or news report
 STR_STATUSBAR_COMPANY_NAME                                      :{SILVER}- -  {COMPANY}  - -
 STR_STATUSBAR_PAUSED                                            :{YELLOW}*  *  PAUSED  *  *
@@ -1067,6 +1068,8 @@ STR_GAME_OPTIONS_CURRENCY_PTE                                   :Portuguese Escu
 STR_GAME_OPTIONS_CURRENCY_UAH                                   :Ukrainian Hryvnia
 STR_GAME_OPTIONS_CURRENCY_VND                                   :Vietnamese Dong
 
+STR_GAME_OPTIONS_LIGHTING_FRAME                                 :Landscape lighting
+STR_GAME_OPTIONS_SEASON_FRAME                                   :Tree season · Koru
 STR_GAME_OPTIONS_AUTOSAVE_FRAME                                 :Autosave
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Select interval between automatic game saves
 
@@ -2294,7 +2297,7 @@ STR_VIDEO_DRIVER_ERROR_NO_HARDWARE_ACCELERATION                 :no compatible G
 STR_VIDEO_DRIVER_ERROR_HARDWARE_ACCELERATION_CRASH              :GPU driver crashed the game. Hardware acceleration disabled
 
 # Intro window
-STR_INTRO_CAPTION                                               :{WHITE}OpenTTD
+STR_INTRO_CAPTION                                               :{WHITE}İskele · OpenTTD
 STR_INTRO_VERSION                                               :OpenTTD {REV}
 
 STR_INTRO_NEW_GAME                                              :{BLACK}New Game

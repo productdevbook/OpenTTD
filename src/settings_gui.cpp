@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: style settings tabs and align tree controls with panel bounds.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -187,14 +188,22 @@ static std::optional<std::string> VolumeMarkFunc(int, int mark, int value)
 	return GetString(STR_GAME_OPTIONS_VOLUME_MARK, value / 31 * 25);
 }
 
+/** Use the same validation, invalidation and storage as the advanced settings tree. */
+void SetLandscapeChoice(bool season, int value)
+{
+	if (value < 0 || value >= (season ? SEASON_CHOICES : LIGHTING_CHOICES)) return;
+	const auto *setting = GetSettingFromName(season ? "gui.tree_season" : "gui.day_night");
+	SetSettingValue(setting->AsIntSetting(), value);
+}
+
 /** Colour for background of game options. */
-static constexpr Colours GAME_OPTIONS_BACKGROUND = Colours::Mauve;
+static constexpr Colours GAME_OPTIONS_BACKGROUND = Colours::DarkBlue;
 /** Colour for buttons of game options. */
-static constexpr Colours GAME_OPTIONS_BUTTON = Colours::Yellow;
+static constexpr Colours GAME_OPTIONS_BUTTON = Colours::Cream;
 /** Colour for frame text of game options. */
-static constexpr TextColour GAME_OPTIONS_FRAME = TextColour::Orange;
+static constexpr TextColour GAME_OPTIONS_FRAME = TextColour::Gold;
 /** Colour for label text of game options. */
-static constexpr TextColour GAME_OPTIONS_LABEL = TextColour::LightBlue;
+static constexpr TextColour GAME_OPTIONS_LABEL = TextColour::Silver;
 /** Colour for selected text of game options. */
 static constexpr TextColour GAME_OPTIONS_SELECTED = TextColour::White;
 
@@ -444,7 +453,7 @@ struct GameOptionsWindow : Window {
 	void OnInit() override
 	{
 		BaseSettingEntry::circle_size = maxdim(GetSpriteSize(SPR_CIRCLE_FOLDED), GetSpriteSize(SPR_CIRCLE_UNFOLDED));
-		BaseSettingEntry::line_height = std::max({static_cast<int>(BaseSettingEntry::circle_size.height), SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)}) + WidgetDimensions::scaled.vsep_normal;
+		BaseSettingEntry::line_height = std::max({static_cast<int>(BaseSettingEntry::circle_size.height), SETTING_BUTTON_HEIGHT, GetCharacterHeight(FontSize::Normal)}) + 2 * WidgetDimensions::scaled.vsep_normal;
 
 		this->gui_scale = _gui_scale;
 	}
@@ -466,6 +475,17 @@ struct GameOptionsWindow : Window {
 	{
 		DropDownList list;
 		switch (widget) {
+			case WID_GO_LIGHTING:
+			case WID_GO_SEASON: {
+				const bool season = widget == WID_GO_SEASON;
+				*selected_index = season ? _settings_client.gui.tree_season : _settings_client.gui.day_night;
+				const StringID first = season ? STR_CONFIG_SETTING_TREE_SEASON_CALENDAR : STR_CONFIG_SETTING_DAY_NIGHT_DAY;
+				for (int i = 0; i < (season ? SEASON_CHOICES : LIGHTING_CHOICES); ++i) {
+					list.push_back(MakeDropDownListStringItem(first + i, i));
+				}
+				break;
+			}
+
 			case WID_GO_CURRENCY_DROPDOWN: { // Setup currencies dropdown
 				*selected_index = to_underlying(this->settings_ptr->locale.currency);
 				Currencies disabled = _game_mode == GameMode::Menu ? Currencies{} : GetMaskOfAllowedCurrencies().Flip();
@@ -589,6 +609,8 @@ struct GameOptionsWindow : Window {
 	std::string GetWidgetString(WidgetID widget, StringID stringid) const override
 	{
 		switch (widget) {
+			case WID_GO_LIGHTING: return GetString(STR_CONFIG_SETTING_DAY_NIGHT_DAY + _settings_client.gui.day_night);
+			case WID_GO_SEASON: return GetString(STR_CONFIG_SETTING_TREE_SEASON_CALENDAR + _settings_client.gui.tree_season);
 			case WID_GO_CURRENCY_DROPDOWN: {
 				const CurrencySpec &currency = _currency_specs[this->settings_ptr->locale.currency];
 				if (currency.code.empty()) return GetString(currency.name);
@@ -671,6 +693,17 @@ struct GameOptionsWindow : Window {
 	void DrawWidget(const Rect &r, WidgetID widget) const override
 	{
 		switch (widget) {
+			case WID_GO_TAB_GENERAL:
+			case WID_GO_TAB_GRAPHICS:
+			case WID_GO_TAB_SOUND:
+			case WID_GO_TAB_SOCIAL:
+			case WID_GO_TAB_ADVANCED:
+				if (widget == GameOptionsWindow::active_tab) {
+					const int inset = WidgetDimensions::scaled.hsep_normal;
+					GfxFillRect(r.left + inset, r.bottom - WidgetDimensions::scaled.fullbevel.bottom, r.right - inset, r.bottom, GetColourGradient(Colours::DarkBlue, Shade::Dark));
+				}
+				break;
+
 			case WID_GO_BASE_GRF_DESCRIPTION:
 				DrawStringMultiLine(r, GetString(STR_JUST_RAW_STRING, BaseGraphics::GetUsedSet()->GetDescription(GetCurrentLanguageIsoCode())), GAME_OPTIONS_SELECTED);
 				break;
@@ -684,7 +717,7 @@ struct GameOptionsWindow : Window {
 				break;
 
 			case WID_GO_GUI_SCALE:
-				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::Black, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE, SCALE_NMARKS, this->gui_scale, ScaleMarkFunc, 0, GetMaximumScale());
+				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::White, MIN_INTERFACE_SCALE, MAX_INTERFACE_SCALE, SCALE_NMARKS, this->gui_scale, ScaleMarkFunc, 0, GetMaximumScale());
 				break;
 
 			case WID_GO_VIDEO_DRIVER_INFO:
@@ -692,20 +725,21 @@ struct GameOptionsWindow : Window {
 				break;
 
 			case WID_GO_BASE_SFX_VOLUME:
-				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::Black, 0, INT8_MAX, VOLUME_NMARKS, _settings_client.music.effect_vol, VolumeMarkFunc);
+				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::White, 0, INT8_MAX, VOLUME_NMARKS, _settings_client.music.effect_vol, VolumeMarkFunc);
 				break;
 
 			case WID_GO_BASE_MUSIC_VOLUME:
-				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::Black, 0, INT8_MAX, VOLUME_NMARKS, _settings_client.music.music_vol, VolumeMarkFunc);
+				DrawSliderWidget(r, GAME_OPTIONS_BACKGROUND, GAME_OPTIONS_BUTTON, TextColour::White, 0, INT8_MAX, VOLUME_NMARKS, _settings_client.music.music_vol, VolumeMarkFunc);
 				break;
 
 			case WID_GO_OPTIONSPANEL: {
+				GfxFillRect(r.Shrink(WidgetDimensions::scaled.bevel), GetColourGradient(Colours::DarkBlue, Shade::Darker));
 				Rect tr = r.Shrink(WidgetDimensions::scaled.frametext, WidgetDimensions::scaled.framerect);
 				tr.top += this->warn_lines * BaseSettingEntry::line_height;
 				uint last_row = this->vscroll->GetPosition() + this->vscroll->GetCapacity() - this->warn_lines;
 				int next_row = GetSettingsTree().Draw(this->settings_ptr, tr.left, tr.right, tr.top,
 						this->vscroll->GetPosition(), last_row, this->last_clicked);
-				if (next_row == 0) DrawString(tr, STR_CONFIG_SETTINGS_NONE);
+				if (next_row == 0) DrawString(tr, STR_CONFIG_SETTINGS_NONE, TextColour::White);
 				break;
 			}
 
@@ -837,6 +871,8 @@ struct GameOptionsWindow : Window {
 			}
 
 			case WID_GO_CURRENCY_DROPDOWN:
+			case WID_GO_LIGHTING:
+			case WID_GO_SEASON:
 			case WID_GO_AUTOSAVE_DROPDOWN:
 			case WID_GO_LANG_DROPDOWN:
 			case WID_GO_RESOLUTION_DROPDOWN:
@@ -898,7 +934,7 @@ struct GameOptionsWindow : Window {
 		}
 
 		/* Reserve the correct number of lines for the 'some search results are hidden' notice in the central settings display panel. */
-		const Rect panel = this->GetWidget<NWidgetBase>(WID_GO_OPTIONSPANEL)->GetCurrentRect().Shrink(WidgetDimensions::scaled.frametext);
+		const Rect panel = this->GetWidget<NWidgetBase>(WID_GO_OPTIONSPANEL)->GetCurrentRect().Shrink(WidgetDimensions::scaled.frametext, WidgetDimensions::scaled.framerect);
 		StringID warn_str = STR_CONFIG_SETTING_CATEGORY_HIDES - 1 + this->warn_missing;
 		int new_warn_lines;
 		if (this->warn_missing == WHR_NONE) {
@@ -915,9 +951,9 @@ struct GameOptionsWindow : Window {
 
 		/* Draw the 'some search results are hidden' notice. */
 		if (this->warn_missing != WHR_NONE) {
-			DrawStringMultiLineWithClipping(panel.WithHeight(this->warn_lines * GetCharacterHeight(FontSize::Normal)),
+			DrawStringMultiLineWithClipping(panel.WithHeight(this->warn_lines * BaseSettingEntry::line_height),
 				GetString(warn_str, _game_settings_restrict_dropdown[this->filter.min_cat]),
-				TextColour::Black, {AlignmentH::Centre, AlignmentV::Middle});
+				TextColour::White, {AlignmentH::Centre, AlignmentV::Middle});
 		}
 	}
 
@@ -1147,6 +1183,8 @@ struct GameOptionsWindow : Window {
 				ShowNetworkContentListWindow(nullptr, ContentType::BaseMusic);
 				break;
 
+			case WID_GO_LIGHTING:
+			case WID_GO_SEASON:
 			case WID_GO_AUTOSAVE_DROPDOWN:
 			case WID_GO_RESOLUTION_DROPDOWN:
 			case WID_GO_REFRESH_RATE_DROPDOWN: {
@@ -1223,7 +1261,8 @@ struct GameOptionsWindow : Window {
 	void OptionsPanelClick(Point pt)
 	{
 		int32_t btn = this->vscroll->GetScrolledRowFromWidget(pt.y, this, WID_GO_OPTIONSPANEL, WidgetDimensions::scaled.framerect.top);
-		if (btn == INT32_MAX || btn < this->warn_lines) return;
+		/* Search warnings stay pinned above the visible rows while scrolling. */
+		if (btn == Scrollbar::npos || btn < this->vscroll->GetPosition() + this->warn_lines || btn >= this->vscroll->GetPosition() + this->vscroll->GetCapacity()) return;
 		btn -= this->warn_lines;
 
 		uint cur_row = 0;
@@ -1232,8 +1271,9 @@ struct GameOptionsWindow : Window {
 		if (clicked_entry == nullptr) return;  // Clicked below the last setting of the page
 
 		const NWidgetBase *wid = this->GetWidget<NWidgetBase>(WID_GO_OPTIONSPANEL);
-		int x = (_current_text_dir == TD_RTL ? this->width - 1 - pt.x : pt.x) - WidgetDimensions::scaled.frametext.left - (clicked_entry->level + 1) * WidgetDimensions::scaled.hsep_indent - wid->pos_x; // Shift x coordinate
-		if (x < 0) return;  // Clicked left of the entry
+		const Rect bounds = wid->GetCurrentRect().Shrink(WidgetDimensions::scaled.frametext, WidgetDimensions::scaled.framerect);
+		const int x = (_current_text_dir == TD_RTL ? bounds.right - pt.x : pt.x - bounds.left) - (clicked_entry->level + 1) * WidgetDimensions::scaled.hsep_indent;
+		if (x < 0) return; // Clicked in the tree indentation.
 
 		SettingsPage *clicked_page = dynamic_cast<SettingsPage*>(clicked_entry);
 		if (clicked_page != nullptr) {
@@ -1271,9 +1311,10 @@ struct GameOptionsWindow : Window {
 				this->valuedropdown_entry = nullptr;
 			} else {
 				if (this->valuedropdown_entry != nullptr) this->valuedropdown_entry->SetButtons({});
+				this->valuedropdown_entry = nullptr;
 				this->closing_dropdown = false;
 
-				int rel_y = (pt.y - wid->pos_y - WidgetDimensions::scaled.framerect.top) % wid->resize_y;
+				int rel_y = (pt.y - bounds.top) % BaseSettingEntry::line_height;
 
 				Rect wi_rect;
 				wi_rect.left = pt.x - (_current_text_dir == TD_RTL ? SETTING_BUTTON_WIDTH - 1 - x : x);
@@ -1292,7 +1333,7 @@ struct GameOptionsWindow : Window {
 						list.push_back(MakeDropDownListStringItem(GetString(STR_JUST_STRING1, param1, param2), i));
 					}
 
-					ShowDropDownListAt(this, std::move(list), value, WID_GO_SETTING_DROPDOWN, wi_rect, Colours::Orange);
+					ShowDropDownListAt(this, std::move(list), value, WID_GO_SETTING_DROPDOWN, wi_rect, GAME_OPTIONS_BUTTON);
 				}
 			}
 			this->SetDirty();
@@ -1416,6 +1457,12 @@ struct GameOptionsWindow : Window {
 	void OnDropdownSelect(WidgetID widget, int index, int) override
 	{
 		switch (widget) {
+			case WID_GO_LIGHTING:
+			case WID_GO_SEASON:
+				SetLandscapeChoice(widget == WID_GO_SEASON, index);
+				this->SetDirty();
+				break;
+
 			case WID_GO_CURRENCY_DROPDOWN: { // Currency
 				Currency currency = static_cast<Currency>(index);
 				if (currency == Currency::Custom) ShowCustCurrency();
@@ -1616,7 +1663,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_game_options_widgets
 		NWidget(WWT_DEFSIZEBOX, GAME_OPTIONS_BACKGROUND),
 	EndContainer(),
 	NWidget(WWT_PANEL, GAME_OPTIONS_BACKGROUND),
-		NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPadding(WidgetDimensions::unscaled.sparse),
+		NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 			NWidget(WWT_TEXTBTN, GAME_OPTIONS_BUTTON, WID_GO_TAB_GENERAL),  SetMinimalTextLines(2, 0), SetStringTip(STR_GAME_OPTIONS_TAB_GENERAL, STR_GAME_OPTIONS_TAB_GENERAL_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
 			NWidget(WWT_TEXTBTN, GAME_OPTIONS_BUTTON, WID_GO_TAB_GRAPHICS), SetMinimalTextLines(2, 0), SetStringTip(STR_GAME_OPTIONS_TAB_GRAPHICS, STR_GAME_OPTIONS_TAB_GRAPHICS_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
 			NWidget(WWT_TEXTBTN, GAME_OPTIONS_BUTTON, WID_GO_TAB_SOUND),    SetMinimalTextLines(2, 0), SetStringTip(STR_GAME_OPTIONS_TAB_SOUND, STR_GAME_OPTIONS_TAB_SOUND_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
@@ -1639,6 +1686,13 @@ static constexpr std::initializer_list<NWidgetPart> _nested_game_options_widgets
 
 					NWidget(WWT_FRAME, GAME_OPTIONS_BACKGROUND), SetStringTip(STR_GAME_OPTIONS_CURRENCY_UNITS_FRAME), SetTextStyle(GAME_OPTIONS_FRAME),
 						NWidget(WWT_DROPDOWN, GAME_OPTIONS_BUTTON, WID_GO_CURRENCY_DROPDOWN), SetToolTip(STR_GAME_OPTIONS_CURRENCY_UNITS_DROPDOWN_TOOLTIP), SetFill(1, 0), SetResize(1, 0),
+					EndContainer(),
+
+					NWidget(WWT_FRAME, GAME_OPTIONS_BACKGROUND), SetStringTip(STR_GAME_OPTIONS_LIGHTING_FRAME), SetTextStyle(GAME_OPTIONS_FRAME),
+						NWidget(WWT_DROPDOWN, GAME_OPTIONS_BUTTON, WID_GO_LIGHTING), SetToolTip(STR_CONFIG_SETTING_DAY_NIGHT_HELPTEXT), SetFill(1, 0), SetResize(1, 0),
+					EndContainer(),
+					NWidget(WWT_FRAME, GAME_OPTIONS_BACKGROUND), SetStringTip(STR_GAME_OPTIONS_SEASON_FRAME), SetTextStyle(GAME_OPTIONS_FRAME),
+						NWidget(WWT_DROPDOWN, GAME_OPTIONS_BUTTON, WID_GO_SEASON), SetToolTip(STR_CONFIG_SETTING_TREE_SEASON_HELPTEXT), SetFill(1, 0), SetResize(1, 0),
 					EndContainer(),
 
 					NWidget(NWID_SELECTION, Colours::Invalid, WID_GO_SURVEY_SEL),
@@ -1826,7 +1880,7 @@ static constexpr std::initializer_list<NWidgetPart> _nested_game_options_widgets
 					NWidget(NWID_VSCROLLBAR, GAME_OPTIONS_BACKGROUND, WID_GO_SCROLLBAR),
 				EndContainer(),
 
-				NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize),
+				NWidget(NWID_HORIZONTAL, NWidContainerFlag::EqualSize), SetPIP(0, WidgetDimensions::unscaled.hsep_normal, 0),
 					NWidget(WWT_PUSHTXTBTN, GAME_OPTIONS_BUTTON, WID_GO_EXPAND_ALL), SetStringTip(STR_CONFIG_SETTING_EXPAND_ALL), SetFill(1, 0), SetResize(1, 0),
 					NWidget(WWT_PUSHTXTBTN, GAME_OPTIONS_BUTTON, WID_GO_COLLAPSE_ALL), SetStringTip(STR_CONFIG_SETTING_COLLAPSE_ALL), SetFill(1, 0), SetResize(1, 0),
 					NWidget(WWT_PUSHTXTBTN, GAME_OPTIONS_BUTTON, WID_GO_RESET_ALL), SetStringTip(STR_CONFIG_SETTING_RESET_ALL), SetFill(1, 0), SetResize(1, 0),

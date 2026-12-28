@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: share landscape choices with the date menu.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -12,6 +13,12 @@
 
 #include "gfx_type.h"
 #include "dropdown_type.h"
+
+/** Number of local presets in the two landscape dropdowns, including automatic modes. */
+constexpr int LIGHTING_CHOICES = 4;
+constexpr int SEASON_CHOICES = 5;
+
+void SetLandscapeChoice(bool season, int value);
 
 /** Width of setting buttons */
 #define SETTING_BUTTON_WIDTH  ((int)NWidgetScrollbar::GetHorizontalDimension().width * 2)

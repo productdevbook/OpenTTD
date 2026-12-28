@@ -419,7 +419,7 @@ STR_TOOLBAR_TOOLTIP_SWITCH_TOOLBAR                              :{BLACK}Araç ç
 
 # Extra tooltips for the scenario editor toolbar
 STR_SCENEDIT_TOOLBAR_SAVE_SCENARIO_LOAD_SCENARIO_TOOLTIP        :{BLACK}Senaryoyu kaydet, senaryoyu yükle, editörden çık, oyundan çık
-STR_SCENEDIT_TOOLBAR_OPENTTD                                    :{YELLOW}OpenTTD
+STR_SCENEDIT_TOOLBAR_OPENTTD                                    :{YELLOW}İskele
 STR_SCENEDIT_TOOLBAR_SCENARIO_EDITOR                            :{YELLOW}Senaryo Düzenleyicisi
 STR_SCENEDIT_TOOLBAR_MOVE_THE_STARTING_DATE_BACKWARD_TOOLTIP    :{BLACK}Başlangıç tarihini 1 yıl gerilet
 STR_SCENEDIT_TOOLBAR_MOVE_THE_STARTING_DATE_FORWARD_TOOLTIP     :{BLACK}Başlangıç tarihini 1 yıl ilerlet
@@ -832,6 +832,7 @@ STR_SMALLMAP_TOOLTIP_DISABLE_ALL_CARGOS                         :{BLACK}Haritada
 STR_SMALLMAP_TOOLTIP_ENABLE_ALL_CARGOS                          :{BLACK}Haritadaki tüm kargo türlerini göster
 
 # Status bar messages
+STR_STATUSBAR_TOOLTIP_LANDSCAPE                                 :{BLACK}Harita aydınlatmasını ve ağaçların mevsimini seçin. Mevsimler için ılıman iklimde Koru gerekir.
 STR_STATUSBAR_TOOLTIP_SHOW_LAST_NEWS                            :{BLACK}Son mesajı ya da haberi göster
 STR_STATUSBAR_COMPANY_NAME                                      :{SILVER}- -  {COMPANY}  - -
 STR_STATUSBAR_PAUSED                                            :{YELLOW}* *  DURAKLATILDI  *  *
@@ -1037,6 +1038,8 @@ STR_GAME_OPTIONS_CURRENCY_PTE                                   :Portekiz Esküd
 STR_GAME_OPTIONS_CURRENCY_UAH                                   :Ukrayna Grivnası
 STR_GAME_OPTIONS_CURRENCY_VND                                   :Vietnam Dongu
 
+STR_GAME_OPTIONS_LIGHTING_FRAME                                 :Harita aydınlatması
+STR_GAME_OPTIONS_SEASON_FRAME                                   :Ağaçların mevsimi · Koru
 STR_GAME_OPTIONS_AUTOSAVE_FRAME                                 :Otomatik Kaydet
 STR_GAME_OPTIONS_AUTOSAVE_DROPDOWN_TOOLTIP                      :Otomatik kaydetme sıklığını seçin
 
@@ -2256,7 +2259,7 @@ STR_VIDEO_DRIVER_ERROR_NO_HARDWARE_ACCELERATION                 :uyumlu GPU bulu
 STR_VIDEO_DRIVER_ERROR_HARDWARE_ACCELERATION_CRASH              :GPU sürücüsü oyunu çökertti. Donanım hızlandırma devre dışı bırakıldı
 
 # Intro window
-STR_INTRO_CAPTION                                               :{WHITE}OpenTTD
+STR_INTRO_CAPTION                                               :{WHITE}İskele · OpenTTD
 STR_INTRO_VERSION                                               :OpenTTD {REV}
 
 STR_INTRO_NEW_GAME                                              :{BLACK}Yeni Oyun

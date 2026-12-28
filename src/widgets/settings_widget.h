@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: add local landscape dropdowns.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -84,6 +85,8 @@ enum GameOptionsWidgets : WidgetID {
 	WID_GO_RESTRICT_TYPE,      ///< Label upfront to the type drop-down box to restrict the list of settings to show
 	WID_GO_RESTRICT_DROPDOWN,  ///< The drop down box to restrict the list of settings
 	WID_GO_TYPE_DROPDOWN,      ///< The drop down box to choose client/game/company/all settings
+	WID_GO_LIGHTING,           ///< Local lighting preview.
+	WID_GO_SEASON,             ///< Local season preview.
 
 	WID_GO_SETTING_DROPDOWN = INVALID_WIDGET, ///< Dynamically created dropdown for changing setting value.
 };

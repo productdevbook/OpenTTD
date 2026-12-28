@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: distinguish setting groups and highlight the selected row.
  * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * Modified 2026-12-28: add local landscape lighting.
  * This file is part of OpenTTD.
@@ -101,7 +102,7 @@ uint BaseSettingEntry::Draw(GameSettings *settings_ptr, int left, int right, int
 
 	int x = rtl ? right : left;
 	if (cur_row >= first_row) {
-		PixelColour colour = GetColourGradient(Colours::Orange, Shade::Normal);
+		PixelColour colour = GetColourGradient(Colours::PaleGreen, Shade::Normal);
 		y += (cur_row - first_row) * BaseSettingEntry::line_height; // Compute correct y start position
 
 		/* Draw vertical for parent nesting levels */
@@ -266,6 +267,7 @@ void SettingEntry::DrawSetting(GameSettings *settings_ptr, int left, int right, 
 	uint text_left  = left + (rtl ? 0 : SETTING_BUTTON_WIDTH + WidgetDimensions::scaled.hsep_wide);
 	uint text_right = right - (rtl ? SETTING_BUTTON_WIDTH + WidgetDimensions::scaled.hsep_wide : 0);
 	uint button_y = y + (BaseSettingEntry::line_height - SETTING_BUTTON_HEIGHT) / 2;
+	if (highlight) GfxFillRect(left, y, right, y + BaseSettingEntry::line_height - 1, GetColourGradient(Colours::DarkBlue, Shade::Normal));
 
 	/* We do not allow changes of some items when we are a client in a networkgame */
 	bool editable = sd->IsEditable();
@@ -274,13 +276,13 @@ void SettingEntry::DrawSetting(GameSettings *settings_ptr, int left, int right, 
 	int32_t value = sd->Read(ResolveObject(settings_ptr, sd));
 	if (sd->IsBoolSetting()) {
 		/* Draw checkbox for boolean-value either on/off */
-		DrawBoolButton(buttons_left, button_y, Colours::Yellow, Colours::Mauve, value != 0, editable);
+		DrawBoolButton(buttons_left, button_y, Colours::Cream, Colours::DarkBlue, value != 0, editable);
 	} else if (sd->flags.Test(SettingFlag::GuiDropdown)) {
 		/* Draw [v] button for settings of an enum-type */
-		DrawDropDownButton(buttons_left, button_y, Colours::Yellow, state != 0, editable);
+		DrawDropDownButton(buttons_left, button_y, Colours::Cream, state != 0, editable);
 	} else {
 		/* Draw [<][>] boxes for settings of an integer-type */
-		DrawArrowButtons(buttons_left, button_y, Colours::Yellow, state,
+		DrawArrowButtons(buttons_left, button_y, Colours::Cream, state,
 				editable && value != (sd->flags.Test(SettingFlag::GuiZeroIsSpecial) ? 0 : min_val), editable && static_cast<uint32_t>(value) != max_val);
 	}
 	auto [param1, param2] = sd->GetValueParams(value);
@@ -559,9 +561,13 @@ uint SettingsPage::Draw(GameSettings *settings_ptr, int left, int right, int y, 
 
 void SettingsPage::DrawSetting(GameSettings *, int left, int right, int y, bool) const
 {
-	bool rtl = _current_text_dir == TD_RTL;
-	DrawSprite((this->folded ? SPR_CIRCLE_FOLDED : SPR_CIRCLE_UNFOLDED), PAL_NONE, rtl ? right - BaseSettingEntry::circle_size.width : left, y + (BaseSettingEntry::line_height - BaseSettingEntry::circle_size.height) / 2);
-	DrawString(rtl ? left : left + BaseSettingEntry::circle_size.width + WidgetDimensions::scaled.hsep_normal, rtl ? right - BaseSettingEntry::circle_size.width - WidgetDimensions::scaled.hsep_normal : right, y + (BaseSettingEntry::line_height - GetCharacterHeight(FontSize::Normal)) / 2, this->title, TextColour::Orange);
+	const bool rtl = _current_text_dir == TD_RTL;
+	const int icon_width = BaseSettingEntry::circle_size.width;
+	const int indent = icon_width + WidgetDimensions::scaled.hsep_wide;
+	const int bottom = y + BaseSettingEntry::line_height - WidgetDimensions::scaled.fullbevel.bottom - 1;
+	GfxFillRect(left, y, right, bottom, GetColourGradient(Colours::DarkBlue, this->level == 0 ? Shade::Normal : Shade::Dark));
+	DrawSprite(this->folded ? SPR_CIRCLE_FOLDED : SPR_CIRCLE_UNFOLDED, PAL_NONE, rtl ? right + 1 - icon_width : left, y + (BaseSettingEntry::line_height - BaseSettingEntry::circle_size.height) / 2);
+	DrawString(rtl ? left : left + indent, rtl ? right - indent : right, y + (BaseSettingEntry::line_height - GetCharacterHeight(FontSize::Normal)) / 2, this->title, this->level == 0 ? TextColour::Gold : TextColour::White);
 }
 
 /**
