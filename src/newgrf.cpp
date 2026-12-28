@@ -494,6 +494,7 @@ void ResetNewGRFData()
 
 	_loaded_newgrf_features.has_2CC = false;
 	_loaded_newgrf_features.seasonal_trees = 0;
+	_loaded_newgrf_features.tree_wind = false;
 	_loaded_newgrf_features.used_liveries = LiveryScheme::Default;
 	_loaded_newgrf_features.shore = ShoreReplacement::None;
 	_loaded_newgrf_features.tram = TramDepotReplacement::None;

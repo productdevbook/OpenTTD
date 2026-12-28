@@ -19,4 +19,10 @@ constexpr unsigned TreeSeason(unsigned mode, unsigned month, unsigned day, unsig
 	return season;
 }
 
+/** A breeze crosses neighbouring tiles with a small delay. */
+constexpr unsigned TreeWindFrame(uint64_t tick, unsigned x, unsigned y, unsigned tree)
+{
+	return (tick / 5 + 11 * x + y + tree) % 12;
+}
+
 #endif /* TREE_SEASON_H */

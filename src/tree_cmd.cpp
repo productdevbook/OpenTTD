@@ -18,6 +18,9 @@
 #include "newgrf.h"
 #include "spritecache.h"
 #include "gfx_func.h"
+#include "gfx_type.h"
+#include "transparency.h"
+#include <set>
 #include "timer/timer.h"
 #include "timer/timer_game_calendar.h"
 #include "viewport_func.h"
@@ -60,6 +63,15 @@ static const IntervalTimer<TimerGameCalendar> _seasonal_tree_timer({TimerGameCal
 	if (day <= 22 && day % 7 == 1) MarkWholeScreenDirty();
 });
 
+/** Only schedule another redraw for tiles drawn at close zoom since the last frame. */
+static std::set<TileIndex> _wind_tiles;
+static const IntervalTimer<TimerGameTick> _tree_wind_timer({TimerGameTick::Priority::None, 5}, [](auto) {
+	for (TileIndex tile : _wind_tiles) {
+		if (tile < Map::Size() && IsTileType(tile, TileType::Trees)) MarkTileDirtyByTile(tile);
+	}
+	_wind_tiles.clear();
+});
+
 /** Keep the original growth and decay stages and respect other sprite overrides. */
 static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned tree)
 {
@@ -73,7 +85,12 @@ static SpriteID GetSeasonalTreeSprite(SpriteID sprite, TileIndex tile, unsigned 
 	const unsigned day = month % 3 == 2 ? TimerGameCalendar::ConvertDateToYMD(TimerGameCalendar::date).day : 1;
 	const unsigned group = TileHash(TileX(tile), TileY(tile)) + tree;
 	const unsigned season = TreeSeason(_settings_client.gui.tree_season, month, day, group);
-	const SpriteID selected = bank + (season * 6 + offset % 7) * 19 + offset / 7;
+	SpriteID selected = bank + (season * 6 + offset % 7) * 19 + offset / 7;
+	if (_loaded_newgrf_features.tree_wind && offset % 7 == 3 && _display_opt.Test(DisplayOption::FullAnimation) && _cur_dpi->zoom <= ZoomLevel::Normal) {
+		const unsigned frame = TreeWindFrame(TimerGameTick::counter, TileX(tile), TileY(tile), tree);
+		selected = bank + 456 + (season * 12 + frame) * 19 + offset / 7;
+		_wind_tiles.insert(tile);
+	}
 	if (!SpriteExists(selected) || GetOriginFile(selected) != GetOriginFile(sprite)) return sprite;
 	return selected;
 }

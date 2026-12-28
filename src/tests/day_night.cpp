@@ -47,3 +47,12 @@ TEST_CASE("Trees change season in four weekly groups")
 		}
 	}
 }
+
+TEST_CASE("A gust travels one tile per frame and loops after sixty ticks")
+{
+	for (unsigned tick = 0; tick < 60; ++tick) {
+		CHECK(TreeWindFrame(tick, 7, 4, 1) < 12);
+		CHECK(TreeWindFrame(tick, 7, 4, 1) == TreeWindFrame(tick + 5, 8, 4, 1));
+		CHECK(TreeWindFrame(tick, 7, 4, 1) == TreeWindFrame(tick + 60, 7, 4, 1));
+	}
+}

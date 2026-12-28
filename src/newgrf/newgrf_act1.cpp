@@ -52,9 +52,12 @@ static void NewSpriteSet(ByteReader &buf)
 	}
 
 	_cur_gps.AddSpriteSets(feature, _cur_gps.spriteid, first_set, num_sets, num_ents);
-	/* Koru v2 stores spring, summer, autumn and winter artwork in a single object set. */
-	if (_cur_gps.grffile->grfid == GrfID{"MKT2"} && feature == GrfSpecFeature::Objects && first_set == 0 && num_sets == 1 && num_ents == 456) {
+	/* Koru v3 appends twelve frames per season for mature trees. */
+	const bool seasonal = _cur_gps.grffile->grfid == GrfID{"MKT2"} && num_ents == 456;
+	const bool wind = _cur_gps.grffile->grfid == GrfID{"MKT3"} && num_ents == 1368;
+	if ((seasonal || wind) && feature == GrfSpecFeature::Objects && first_set == 0 && num_sets == 1) {
 		_loaded_newgrf_features.seasonal_trees = _cur_gps.spriteid;
+		_loaded_newgrf_features.tree_wind = wind;
 	}
 
 	GrfMsg(Severity::Trace1, "New sprite set at {} of feature 0x{:02X}, consisting of {} sets with {} views each (total {})",

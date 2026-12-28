@@ -207,6 +207,7 @@ enum class TramDepotReplacement : uint8_t {
 /** State of features loaded by NewGRFs. */
 struct GRFLoadedFeatures {
 	SpriteID seasonal_trees = 0; ///< First tree sprite in the optional Koru seasonal bank.
+	bool tree_wind = false; ///< Koru set includes mature tree motion frames.
 	bool has_2CC; ///< Set if any vehicle is loaded which uses 2cc (two company colours).
 	LiverySchemes used_liveries; ///< Bitmask of #LiveryScheme used by the defined engines.
 	ShoreReplacement shore; ///< In which way shore sprites were replaced.
