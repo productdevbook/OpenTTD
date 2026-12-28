@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: coordinate controls with the shared window colours.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -268,7 +269,7 @@ static WindowDesc _thin_news_desc(
 static constexpr std::initializer_list<NWidgetPart> _nested_small_news_widgets = {
 	/* Caption + close box. The caption is not WWT_CAPTION as the window shall not be moveable and so on. */
 	NWidget(NWID_HORIZONTAL),
-		NWidget(WWT_CLOSEBOX, Colours::LightBlue, WID_N_CLOSEBOX),
+		NWidget(WWT_CLOSEBOX, Colours::DarkBlue, WID_N_CLOSEBOX),
 		NWidget(WWT_EMPTY, Colours::Invalid, WID_N_CAPTION),
 		NWidget(NWID_SELECTION, Colours::Invalid, WID_N_SHOW_GROUP_SEL),
 			NWidget(WWT_TEXTBTN, Colours::LightBlue, WID_N_SHOW_GROUP),
@@ -515,7 +516,7 @@ struct NewsWindow : Window {
 	{
 		switch (widget) {
 			case WID_N_CAPTION:
-				DrawCaption(r, Colours::LightBlue, this->owner, TextColour::FromString, GetString(STR_NEWS_MESSAGE_CAPTION), {AlignmentH::Centre, AlignmentV::Middle}, FontSize::Normal);
+				DrawCaption(r, Colours::DarkBlue, this->owner, TextColour::White, GetString(STR_NEWS_MESSAGE_CAPTION), {AlignmentH::Centre, AlignmentV::Middle}, FontSize::Normal);
 				break;
 
 			case WID_N_PANEL:

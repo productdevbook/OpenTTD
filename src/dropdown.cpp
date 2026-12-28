@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: align menu selection and filter controls with standard windows.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -11,6 +12,7 @@
 #include "core/backup_type.hpp"
 #include "dropdown_type.h"
 #include "dropdown_func.h"
+#include "palette_func.h"
 #include "stringfilter_type.h"
 #include "querystring_gui.h"
 #include "strings_func.h"
@@ -172,9 +174,9 @@ struct DropdownWindow : Window {
 
 		this->GetWidget<NWidgetStacked>(WID_DM_FILTER_SEL)->SetDisplayedPlane(this->options.Test(DropDownOption::Filterable) ? 0 : SZSP_HORIZONTAL);
 		this->GetWidget<NWidgetCore>(WID_DM_FILTER_PANEL)->colour = wi_colour;
-		this->GetWidget<NWidgetCore>(WID_DM_FILTER)->colour = wi_colour;
+		this->GetWidget<NWidgetCore>(WID_DM_FILTER)->colour = Colours::Cream;
 		this->GetWidget<NWidgetCore>(WID_DM_ITEMS)->colour = wi_colour;
-		this->GetWidget<NWidgetCore>(WID_DM_SCROLL)->colour = wi_colour;
+		this->GetWidget<NWidgetCore>(WID_DM_SCROLL)->colour = Colours::Cream;
 		this->vscroll = this->GetScrollbar(WID_DM_SCROLL);
 		this->UpdateSizeAndPosition();
 
@@ -418,7 +420,7 @@ struct DropdownWindow : Window {
 				Rect full = ir.Translate(0, y).WithHeight(item_height);
 
 				bool selected = (this->selected_result == item->result) && item->Selectable() && this->selected_click_result < 0;
-				if (selected) GfxFillRect(full, PC_BLACK);
+				if (selected) GfxFillRect(full, GetColourGradient(Colours::DarkBlue, Shade::Dark));
 
 				item->Draw(full, full.Shrink(WidgetDimensions::scaled.dropdowntext, RectPadding::zero), selected, selected ? this->selected_click_result : -1, colour);
 			}

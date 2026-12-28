@@ -329,7 +329,7 @@ struct SelectGameWindow : public Window {
 
 static constexpr std::initializer_list<NWidgetPart> _nested_select_game_widgets = {
 	NWidget(WWT_CAPTION, Colours::DarkBlue), SetStringTip(STR_INTRO_CAPTION),
-	NWidget(WWT_PANEL, Colours::LightBlue),
+	NWidget(WWT_PANEL, Colours::Grey),
 		NWidget(NWID_VERTICAL), SetPIP(0, WidgetDimensions::unscaled.vsep_wide, 0), SetPadding(WidgetDimensions::unscaled.sparse),
 
 			/* Single player */

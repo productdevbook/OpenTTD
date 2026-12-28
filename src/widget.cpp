@@ -1,5 +1,5 @@
 /*
- * Modified 2026-12-28: add a scaled geometric inlay to standard window captions.
+ * Modified 2026-12-28: coordinate standard window chrome, panels and controls.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -732,36 +732,6 @@ static inline void DrawCloseBox(const Rect &r, Colours colour)
 	DrawSprite(SPR_CLOSEBOX, to_underlying(colour != Colours::White ? TextColour::Black : TextColour::Silver) | (1U << PALETTE_TEXT_RECOLOUR), CentreBounds(r.left, r.right, d.width - s) - offset.x, CentreBounds(r.top, r.bottom, d.height - s) - offset.y);
 }
 
-/** Mirrored eight-point tile and fine brass rule in the unused caption margins. */
-static void DrawCaptionInlay(const Rect &r, int text_width)
-{
-	const int unit = std::max(1, ScaleGUITrad(1));
-	const int margin = (r.Width() - text_width) / 2;
-	if (r.Height() < 7 * unit || margin < 14 * unit) return;
-
-	const PixelColour brass = GetColourGradient(Colours::Cream, Shade::Lighter);
-	const PixelColour glaze = GetColourGradient(Colours::PaleGreen, Shade::Light);
-	const int top = CentreBounds(r.top, r.bottom, 7 * unit);
-	const int line_y = top + 3 * unit;
-	constexpr uint8_t pattern[] = {0x08, 0x36, 0x22, 0x49, 0x22, 0x36, 0x08};
-	for (int left : {r.left + 2 * unit, r.right - 9 * unit + 1}) {
-		for (int y = 0; y < 7; ++y) {
-			for (int x = 0; x < 7; ++x) {
-				if ((pattern[y] & (1U << x)) == 0) continue;
-				const int px = left + x * unit;
-				const int py = top + y * unit;
-				GfxFillRect(px, py, px + unit - 1, py + unit - 1, x == 3 && y == 3 ? glaze : brass);
-			}
-		}
-	}
-	if (margin < 19 * unit) return;
-	const int length = std::min(margin - 15 * unit, 32 * unit);
-	const int left = r.left + 11 * unit;
-	const int right = r.right - 11 * unit;
-	GfxFillRect(left, line_y, left + length - 1, line_y + unit - 1, brass);
-	GfxFillRect(right - length + 1, line_y, right, line_y + unit - 1, brass);
-}
-
 /**
  * Draw a caption bar.
  * @param r           Rectangle of the bar.
@@ -778,8 +748,8 @@ void DrawCaption(const Rect &r, Colours colour, Owner owner, TextColour text_col
 	const bool standard = !company_owned && text_colour == TextColour::White;
 	const Rect ir = r.Shrink(WidgetDimensions::scaled.bevel);
 	if (standard) {
-		DrawFrameRect(r, Colours::DarkBlue, FrameFlag::BorderOnly);
-		GfxFillRect(ir, GetColourGradient(Colours::DarkBlue, Shade::Dark));
+		DrawFrameRect(r, colour, FrameFlag::BorderOnly);
+		GfxFillRect(ir, GetColourGradient(colour, Shade::Dark));
 	} else {
 		DrawFrameRect(r, colour, FrameFlag::BorderOnly);
 		DrawFrameRect(ir, colour, company_owned ? FrameFlags{FrameFlag::Lowered, FrameFlag::Darkened, FrameFlag::BorderOnly} : FrameFlags{FrameFlag::Lowered, FrameFlag::Darkened});
@@ -789,7 +759,6 @@ void DrawCaption(const Rect &r, Colours colour, Owner owner, TextColour text_col
 	if (str.empty()) return;
 
 	Dimension d = GetStringBoundingBox(str, fs);
-	if (standard && align.h == AlignmentH::Centre) DrawCaptionInlay(ir, d.width);
 	Point p = GetAlignedPosition(r, d, align);
 	DrawString(r.left + WidgetDimensions::scaled.captiontext.left, r.right - WidgetDimensions::scaled.captiontext.right, p.y, str, text_colour, align, false, fs);
 }
@@ -3329,6 +3298,62 @@ void ApplyNWidgetPartAttribute(const NWidgetPart &nwid, NWidgetBase *dest)
 }
 
 /**
+ * Use the same defaults in the declarative window layouts. Resolve colours once,
+ * before custom drawing and disabled-state shading read the widget's colour.
+ * The dynamic toolbar, company colours and explicit action colours are independent.
+ */
+static constexpr Colours GetLayoutColour(WidgetType type, Colours colour)
+{
+	if (colour >= Colours::End) return colour;
+
+	switch (type) {
+		case WWT_CLOSEBOX:
+		case WWT_CAPTION:
+		case WWT_SHADEBOX:
+		case WWT_STICKYBOX:
+		case WWT_DEFSIZEBOX:
+		case WWT_DEBUGBOX:
+		case WWT_RESIZEBOX:
+			/* Alerts and newspaper close boxes have their own treatment. */
+			if (colour == Colours::Red || colour == Colours::Yellow || colour == Colours::White) return colour;
+			return Colours::DarkBlue;
+
+		default: break;
+	}
+
+	if (colour != Colours::Grey && colour != Colours::Brown && colour != Colours::Mauve && colour != Colours::DarkGreen) return colour;
+	switch (type & WWT_MASK) {
+		case WWT_PANEL:
+		case WWT_INSET:
+		case WWT_FRAME:
+		case WWT_MATRIX:
+			return Colours::Grey;
+
+		case WWT_IMGBTN:
+		case WWT_IMGBTN_2:
+		case WWT_IMGTEXTBTN:
+		case WWT_TEXTBTN:
+		case WWT_TEXTBTN_2:
+		case WWT_ARROWBTN:
+		case WWT_EDITBOX:
+		case WWT_DROPDOWN:
+		case NWID_BUTTON_DROPDOWN:
+		case NWID_HSCROLLBAR:
+		case NWID_VSCROLLBAR:
+			return Colours::Cream;
+
+		default: return colour;
+	}
+}
+
+static_assert(GetLayoutColour(WWT_STICKYBOX, Colours::Brown) == Colours::DarkBlue);
+static_assert(GetLayoutColour(WWT_CAPTION, Colours::Red) == Colours::Red);
+static_assert(GetLayoutColour(WWT_CLOSEBOX, Colours::White) == Colours::White);
+static_assert(GetLayoutColour(WWT_PUSHTXTBTN, Colours::PaleGreen) == Colours::PaleGreen);
+static_assert(GetLayoutColour(NWID_PUSHBUTTON_DROPDOWN, Colours::Grey) == Colours::Cream);
+static_assert(GetLayoutColour(WWT_PANEL, Colours::End) == Colours::End);
+
+/**
  * Make NWidget from an NWidgetPart.
  * @param nwid NWidgetPart.
  * @pre NWidgetPart must not be an attribute NWidgetPart nor WPT_ENDCONTAINER.
@@ -3344,7 +3369,7 @@ static std::unique_ptr<NWidgetBase> MakeNWidget(const NWidgetPart &nwid)
 
 		case WWT_PANEL: [[fallthrough]];
 		case WWT_INSET: [[fallthrough]];
-		case WWT_FRAME: return std::make_unique<NWidgetBackground>(nwid.type, nwid.u.widget.colour, nwid.u.widget.index);
+		case WWT_FRAME: return std::make_unique<NWidgetBackground>(nwid.type, GetLayoutColour(nwid.type, nwid.u.widget.colour), nwid.u.widget.index);
 
 		case NWID_HORIZONTAL: return std::make_unique<NWidgetHorizontal>(nwid.u.container.flags, nwid.u.container.index);
 		case NWID_HORIZONTAL_LTR: return std::make_unique<NWidgetHorizontalLTR>(nwid.u.container.flags, nwid.u.container.index);
@@ -3355,13 +3380,13 @@ static std::unique_ptr<NWidgetBase> MakeNWidget(const NWidgetPart &nwid)
 		case NWID_LAYER: return std::make_unique<NWidgetLayer>(nwid.u.widget.index);
 
 		case NWID_HSCROLLBAR: [[fallthrough]];
-		case NWID_VSCROLLBAR: return std::make_unique<NWidgetScrollbar>(nwid.type, nwid.u.widget.colour, nwid.u.widget.index);
+		case NWID_VSCROLLBAR: return std::make_unique<NWidgetScrollbar>(nwid.type, GetLayoutColour(nwid.type, nwid.u.widget.colour), nwid.u.widget.index);
 
 		case WPT_FUNCTION: return nwid.u.func_ptr();
 
 		default:
 			assert((nwid.type & WWT_MASK) < WWT_LAST || (nwid.type & WWT_MASK) == NWID_BUTTON_DROPDOWN);
-			return std::make_unique<NWidgetLeaf>(nwid.type, nwid.u.widget.colour, nwid.u.widget.index, WidgetData{}, STR_NULL);
+			return std::make_unique<NWidgetLeaf>(nwid.type, GetLayoutColour(nwid.type, nwid.u.widget.colour), nwid.u.widget.index, WidgetData{}, STR_NULL);
 	}
 }
 

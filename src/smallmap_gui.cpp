@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: match dynamically created controls to the shared window palette.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -1942,10 +1943,10 @@ public:
 	{
 		for (const auto &[widget, tp, sprite, string] : buttons) {
 			if (widget == INVALID_WIDGET) {
-				auto leaf = std::make_unique<NWidgetBackground>(WWT_PANEL, Colours::Brown, widget);
+				auto leaf = std::make_unique<NWidgetBackground>(WWT_PANEL, Colours::Grey, widget);
 				this->Add(std::move(leaf));
 			} else {
-				auto leaf = std::make_unique<NWidgetLeaf>(tp, Colours::Brown, widget, WidgetData{.sprite = sprite}, string);
+				auto leaf = std::make_unique<NWidgetLeaf>(tp, Colours::Cream, widget, WidgetData{.sprite = sprite}, string);
 				leaf->SetToolbarMinimalSize(1);
 				this->Add(std::move(leaf));
 			}
