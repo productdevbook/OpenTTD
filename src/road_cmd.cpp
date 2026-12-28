@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: connect Sokak pavements to neighbouring houses.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -18,6 +19,7 @@
 #include "pathfinder/yapf/yapf_cache.h"
 #include "depot_base.h"
 #include "newgrf.h"
+#include "spritecache.h"
 #include "autoslope.h"
 #include "tunnelbridge_map.h"
 #include "strings_func.h"
@@ -1589,7 +1591,21 @@ static SpriteID GetRoadGroundSprite(const TileInfo *ti, Roadside roadside, const
 				*pal = PALETTE_TO_BARE_LAND;
 				break;
 
-			case Roadside::Grass:
+			case Roadside::Grass: {
+				/* Keep rural verges unless a house shares an edge. Respect later sprite replacements. */
+				const auto *source = _loaded_newgrf_features.sokak_roads;
+				if (source != nullptr && GetOriginFile(image) == source && GetOriginFile(image - NUM_SLOPES) == source) {
+					for (DiagDirection dir : EnumRange(DiagDirection::End)) {
+						TileIndex neighbour = TileAddByDiagDir(ti->tile, dir);
+						if (IsValidTile(neighbour) && IsTileType(neighbour, TileType::House)) {
+							image -= NUM_SLOPES;
+							break;
+						}
+					}
+				}
+				break;
+			}
+
 			case Roadside::GrassRoadWorks:
 				break;
 

@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: connect Sokak pavements to neighbouring houses.
  * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
@@ -206,6 +207,7 @@ enum class TramDepotReplacement : uint8_t {
 
 /** State of features loaded by NewGRFs. */
 struct GRFLoadedFeatures {
+	class SpriteFile *sokak_roads = nullptr; ///< Source of the optional Sokak street surfaces.
 	SpriteID seasonal_trees = 0; ///< First tree sprite in the optional Koru seasonal bank.
 	bool tree_wind = false; ///< Koru set includes mature tree motion frames.
 	bool has_2CC; ///< Set if any vehicle is loaded which uses 2cc (two company colours).

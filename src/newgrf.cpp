@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: connect Sokak pavements to neighbouring houses.
  * Modified 2026-12-28: add optional calendar-driven tree artwork.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
@@ -493,6 +494,7 @@ void ResetNewGRFData()
 	_misc_grf_features = {};
 
 	_loaded_newgrf_features.has_2CC = false;
+	_loaded_newgrf_features.sokak_roads = nullptr;
 	_loaded_newgrf_features.seasonal_trees = 0;
 	_loaded_newgrf_features.tree_wind = false;
 	_loaded_newgrf_features.used_liveries = LiveryScheme::Default;

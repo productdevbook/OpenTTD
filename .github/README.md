@@ -10,6 +10,14 @@ Watch the light change around the clock tower. All three frames come from the sa
 
 **Development preview** · [Lighting changes](https://github.com/productdevbook/iskele/pull/1) · [OpenTTD 4K graphics project](https://github.com/productdevbook/openttd-4k)
 
+## Street comparison
+
+| Earlier town | Updated streets |
+| --- | --- |
+| [![Town with grass verges](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/town.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/town.webp) | [![Limestone lane markings, wider houses and paved doorsteps](https://raw.githubusercontent.com/productdevbook/iskele/main/.github/iskele/street.webp)](https://github.com/productdevbook/iskele/blob/main/.github/iskele/street.webp) |
+
+The two screenshots show the same town on a Mac. With Sokak (MKS2) active, grass verges beside houses use the pack’s paved surface. Road ownership, traffic rules and building placement stay the same. The updated artwork adds dashed limestone markings, wider façades and stone doorsteps. Konak and Mahalle cover all 110 standard town tile IDs across the four climates.
+
 ## Towns and controls
 
 | A three-platform station beside the town | Game Options in Turkish |

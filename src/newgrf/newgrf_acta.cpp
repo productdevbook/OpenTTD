@@ -1,4 +1,5 @@
 /*
+ * Modified 2026-12-28: connect Sokak pavements to neighbouring houses.
  * This file is part of OpenTTD.
  * OpenTTD is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, version 2.
  * OpenTTD is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
@@ -69,6 +70,7 @@ static void SpriteReplace(ByteReader &buf)
 			SpriteID load_index = first_sprite + j;
 			_cur_gps.nfo_line++;
 			LoadNextSprite(load_index, *_cur_gps.file, _cur_gps.nfo_line); // XXX
+			if (load_index == SPR_ROAD_Y && _cur_gps.grffile->grfid == GrfID{"MKS2"}) _loaded_newgrf_features.sokak_roads = _cur_gps.file;
 
 			/* Shore sprites now located at different addresses.
 			 * So detect when the old ones get replaced. */
